@@ -253,21 +253,15 @@ footer p{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#4A6B7
 <body>
 <div class="wrap">
 
+  <div class="topsticky">
   <header class="topbar">
     <button class="brand" id="brandBtn" aria-label="Matjiesfontein Surf Lifesaving Club">
       <span class="logo logo-mark" aria-hidden="true"></span>
       <span class="brandtxt">Leg Drive<em>Powered by Matjiesfontein Surf Lifesaving Club</em></span>
     </button>
+    <button class="exit" id="acctBtn">Sign in</button>
     <button class="exit" id="exitBtn" hidden>Exit</button>
   </header>
-
-  <div class="topsticky">
-    <div class="topbar">
-      <span class="logo logo-mark" role="img" aria-label="Matjiesfontein Surf Lifesaving Club"></span>
-      <span><span class="tb-name">Leg Drive</span><span class="tb-sub">powered by Matjiesfontein S.L.S.C.</span></span>
-      <span class="spacer"></span>
-      <button class="exitbtn" id="exitBtn" hidden>End run</button>
-    </div>
     <div class="wake" id="wake" hidden>
     <svg id="wakeSvg" viewBox="0 0 540 66" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="gw" x1="0" x2="1"><stop offset="0%" stop-color="#3FD6E8"/><stop offset="100%" stop-color="#E85434"/></linearGradient></defs>
@@ -383,7 +377,7 @@ footer p{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#4A6B7
   <div class="sheet">
     <p class="eyebrow">Pulling off the water</p>
     <h3>Leave this run?</h3>
-    <p style="color:var(--mist);font-size:14px;margin:8px 0 20px">Your score for this set is discarded. Any questions you haven’t reached yet go back in the pool, so you won’t lose them.</p>
+    <p style="color:var(--mist);font-size:14px;margin:8px 0 20px">You keep the points you’ve earned so far. Any questions you haven’t reached go back in the pool, so you won’t lose them.</p>
     <button class="btn" id="exitStay">Keep paddling</button>
     <button class="btn ghost" id="exitGo">Leave the run</button>
   </div>
@@ -399,14 +393,40 @@ footer p{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#4A6B7
     <div class="or">or</div>
     <input class="field" type="email" inputmode="email" autocomplete="email" placeholder="you@example.co.za" aria-label="Email address">
     <button class="btn" id="codeBtn">Send me a code</button>
-    <div class="stub">Not wired up yet. These are the real buttons — they go live the moment the Supabase project is connected. Your guest score is held and attached to the account you create, so nothing is lost.</div>
+    <div id="codeStep" hidden>
+      <p style="color:var(--mist);font-size:13.5px;margin:18px 0 0">Six digits are on the way to <b id="codeTo" style="color:var(--foam)"></b>.</p>
+      <input class="field" id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="Six digit code">
+      <button class="btn" id="verifyBtn">Verify and claim</button>
+    </div>
+    <div class="stub" hidden>Not wired up yet. These are the real buttons — they go live the moment the Supabase project is connected. Your guest score is held and attached to the account you create, so nothing is lost.</div>
     <button class="btn ghost" id="authClose">Keep playing as a guest</button>
   </div>
 </div>
 
+<div class="scrim" id="profScrim">
+  <div class="sheet">
+    <p class="eyebrow">Last thing</p>
+    <h3>Who are we cheering for?</h3>
+    <p style="color:var(--mist);font-size:14px;margin:8px 0 4px">This is the name that appears on the board.</p>
+    <input class="field" id="pName" placeholder="Your name" aria-label="Display name">
+    <select class="field" id="pClub" aria-label="Club"></select>
+    <select class="field" id="pCountry" aria-label="Country"></select>
+    <button class="btn" id="pSave">Put me on the board</button>
+  </div>
+</div>
 <div class="toast" id="toast">Copied</div>
 
-<script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+/* ============================================================
+   PROJECT CONFIG
+   Both values are designed to live in public web code.
+   ============================================================ */
+const SUPABASE_URL = 'https://phrmzrqdalwcywqirghb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mH-G6sl2DlSvnhUpNBKi7g_1kwJ0g5u';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
 /* ==== NATIONS
    ============================================================ */
 const NATIONS=[
@@ -930,7 +950,7 @@ od('MARATHON',"Put these Marathon World Championship hosts in order, earliest fi
 /* ============================================================
    ANNOUNCEMENTS — example entries; these come from the database
    ============================================================ */
-const NEWS=[
+let NEWS=[
  {id:'n5',date:'29 Jul 2026',tag:'q',tagLabel:'New questions',title:'Berg River Canoe Marathon',
   body:'Full winners list from 1962 onward is in the bank. 84 new questions across K1, K2 and the women\u2019s race, including every four-day stage record.'},
  {id:'n4',date:'22 Jul 2026',tag:'r',tagLabel:'New resource',title:'Molokai results archive',
@@ -958,8 +978,16 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random(
 
 /* ---- no-repeat ledger ---- */
 function served(){return Store.get('served',new Set())}
-function markServed(ids){const s=served();ids.forEach(i=>s.add(i));Store.set('served',s)}
-function unserve(ids){const s=served();ids.forEach(i=>s.delete(i));Store.set('served',s)}
+function markServed(ids){
+  const s=served();ids.forEach(i=>s.add(i));Store.set('served',s);
+  if(user) sb.from('seen_questions')
+    .upsert(ids.map(id=>({user_id:user.id,question_id:id})),{onConflict:'user_id,question_id'})
+    .then(()=>{},()=>{});
+}
+function unserve(ids){
+  const s=served();ids.forEach(i=>s.delete(i));Store.set('served',s);
+  if(user) sb.from('seen_questions').delete().eq('user_id',user.id).in('question_id',ids).then(()=>{},()=>{});
+}
 function poolFor(mode){
   if(mode==='mixed')return Q;
   if(mode==='fmt-flag')return Q.filter(q=>q.t==='flag');
@@ -1008,7 +1036,9 @@ function syncMeter(){
   el.classList.toggle('hot',S.streak>=3);
 }
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
-  const e=document.getElementById('exitBtn');if(e)e.hidden=(id!=='quiz');window.scrollTo(0,0)}
+  const e=document.getElementById('exitBtn');if(e)e.hidden=(id!=='quiz');
+  const a=document.getElementById('acctBtn');if(a)a.hidden=(id==='quiz');
+  window.scrollTo(0,0)}
 
 /* ---- modals ---- */
 function openSheet(id){$(id).classList.add('on')}
@@ -1040,8 +1070,9 @@ $('#exitBtn').addEventListener('click',()=>openSheet('#exitScrim'));
 $('#exitStay').addEventListener('click',()=>closeSheet('#exitScrim'));
 $('#exitGo').addEventListener('click',()=>{
   unserve(S.queue.slice(S.i).map(q=>q.id));   // questions never reached go back in the pool
-  closeSheet('#exitScrim');$('#wake').hidden=true;
-  S.queue=[];S.i=0;refreshBank();show('home');
+  closeSheet('#exitScrim');
+  if(S.i===0){$('#wake').hidden=true;S.queue=[];refreshBank();show('home');return}
+  S.incomplete=true;S.queue=S.queue.slice(0,S.i);finish();
 });
 
 /* ---- game ---- */
@@ -1188,7 +1219,7 @@ function finish(){
   $('#rScore').textContent=S.score;$('#rRank').textContent=r[1];$('#rLine').textContent=r[2];
   $('#rCorrect').textContent=S.correct+'/'+S.queue.length;
   $('#rPct').textContent=Math.round(pct*100)+'%';$('#rStreak').textContent=S.best;
-  $('#saveCard').style.display=signedIn?'none':'block';
+  saveRun().then(ok=>{$('#saveCard').style.display=ok?'none':'block'});
   const ic=$('#incompleteNote');
   if(ic)ic.style.display=S.incomplete?'block':'none';
   $('#rReview').innerHTML=S.log.map(l=>'<div class="rv '+(l.ok?'ok':'no')+'"><span class="m">'+(l.ok?'\u2713':'\u2715')+
@@ -1213,40 +1244,201 @@ $('#shareBtn').addEventListener('click',()=>{
   navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(done).catch(fb):fb();
 });
 
-/* ---- leaderboard (sample shape) ---- */
-const SAMPLE=[['Sbo Khwela','Peninsula Canoe Club','ZA',9840],['Anneke du Plessis','Fish Hoek Beach SC','ZA',9515],
- ['Craig F.','Peninsula Canoe Club','ZA',9180],['Tom Brennan','Wild Water KC','IE',8720],
- ['Jandre Vermeulen','Matjiesfontein S.L.S.C.','ZA',8455],['Georgia Laird','Northcliffe SLSC','AU',8210],
- ['Marco Ferreira','Clube de Viana','PT',7990],['Hilde Nissen','Bergen Kajakk','NO',7640]];
+/* ============================================================
+   ACCOUNTS
+   ============================================================ */
+let user=null, profile=null, pendingRun=null, clubs=[], otpEmail='';
+
+function setAcct(){
+  const b=$('#acctBtn');
+  b.textContent = profile ? (profile.display_name||'Account') : (user ? 'Finish setup' : 'Sign in');
+  b.hidden = inGame();
+}
+$('#acctBtn').addEventListener('click',()=>{
+  if(profile) openProfile(); else openSheet('#authScrim');
+});
+
+/* --- sign in --- */
+$('#googleBtn').addEventListener('click',()=>{
+  sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}})
+    .then(({error})=>{if(error)toast('Google sign-in not enabled yet')});
+});
+$('#codeBtn').addEventListener('click',async()=>{
+  const email=$('#authScrim input[type=email]').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email)){toast('Check that email address');return}
+  $('#codeBtn').disabled=true;
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+  $('#codeBtn').disabled=false;
+  if(error){toast(error.message.slice(0,40));return}
+  otpEmail=email;$('#codeTo').textContent=email;$('#codeStep').hidden=false;$('#codeInput').focus();
+});
+$('#verifyBtn').addEventListener('click',async()=>{
+  const token=$('#codeInput').value.trim();
+  if(token.length<6){toast('Six digits, please');return}
+  $('#verifyBtn').disabled=true;
+  const {error}=await sb.auth.verifyOtp({email:otpEmail,token,type:'email'});
+  $('#verifyBtn').disabled=false;
+  if(error){toast('That code did not work');return}
+  closeSheet('#authScrim');$('#codeStep').hidden=true;$('#codeInput').value='';
+});
+
+/* --- profile --- */
+async function loadClubs(){
+  const {data}=await sb.from('clubs').select('id,name').order('name');
+  clubs=data||[];
+  $('#pClub').innerHTML='<option value="">Choose your club</option>'+
+    clubs.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('')+
+    '<option value="__new">My club is not listed…</option>';
+}
+function fillCountries(){
+  $('#pCountry').innerHTML=NATIONS.map(n=>'<option value="'+n.code+'"'+(n.code==='ZA'?' selected':'')+'>'+
+    n.flag+'  '+n.name+'</option>').join('');
+}
+function openProfile(){
+  if(!clubs.length)loadClubs();
+  fillCountries();
+  if(profile){
+    $('#pName').value=profile.display_name||'';
+    if(profile.club_id)$('#pClub').value=profile.club_id;
+    if(profile.country_code)$('#pCountry').value=profile.country_code;
+  }else if(user){
+    $('#pName').value=user.user_metadata?.full_name||user.user_metadata?.name||'';
+  }
+  openSheet('#profScrim');
+}
+$('#pClub').addEventListener('change',async e=>{
+  if(e.target.value!=='__new')return;
+  const name=prompt('What is your club called?');
+  if(!name){e.target.value='';return}
+  const {data,error}=await sb.from('clubs').insert({name:name.trim()}).select().single();
+  if(error){toast('Could not add that club');e.target.value='';return}
+  await loadClubs();$('#pClub').value=data.id;
+});
+$('#pSave').addEventListener('click',async()=>{
+  if(!user){closeSheet('#profScrim');return}
+  const name=$('#pName').value.trim();
+  if(!name){toast('We need a name for the board');return}
+  const club=$('#pClub').value;
+  const {error}=await sb.from('profiles').upsert({
+    id:user.id, display_name:name,
+    club_id: club && club!=='__new' ? club : null,
+    country_code:$('#pCountry').value||'ZA'
+  });
+  if(error){toast('Could not save that');return}
+  await loadProfile();
+  closeSheet('#profScrim');
+  toast('You are on the board');
+});
+
+/* --- session --- */
+async function loadProfile(){
+  if(!user){profile=null;setAcct();return}
+  const {data}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  profile=data||null;setAcct();
+}
+async function loadSeen(){
+  if(!user)return;
+  const {data}=await sb.from('seen_questions').select('question_id');
+  if(data){const s=served();data.forEach(r=>s.add(r.question_id));Store.set('served',s);refreshBank()}
+}
+async function flushPending(){
+  if(!user||!pendingRun)return;
+  const r={...pendingRun,user_id:user.id};pendingRun=null;
+  const {error}=await sb.from('runs').insert(r);
+  if(!error){$('#saveCard').style.display='none';toast('Score saved')}
+}
+async function onSession(session){
+  user=session?.user||null;
+  signedIn=!!user;
+  await loadProfile();
+  if(user){
+    await loadSeen();
+    if(!profile||!profile.club_id){await loadClubs();openProfile()}
+    await flushPending();
+  }
+  setAcct();
+}
+sb.auth.onAuthStateChange((_e,session)=>{onSession(session)});
+
+/* --- saving a run --- */
+async function saveRun(){
+  const row={mode:S.mode,score:S.score,correct:S.correct,total:S.queue.length,
+             best_streak:S.best,incomplete:!!S.incomplete};
+  if(!user){pendingRun=row;return false}
+  const {error}=await sb.from('runs').insert({...row,user_id:user.id});
+  return !error;
+}
+
+/* ============================================================
+   LEADERBOARD
+   ============================================================ */
+const MODE_OF={Overall:null,Sprint:'SPRINT',Ocean:'OCEAN',River:'RIVER',
+  Marathon:'MARATHON',Legends:'LEGENDS',Geography:'fmt-flag'};
+const SINCE_OF={'Today':1,'This week':7,'This month':30,'All time':null};
 const LB={group:'Players',cat:'Overall',period:'This month'};
 function tabs(el,items,key){
-  el.innerHTML='';items.forEach(t=>{const b=document.createElement('button');
+  el.innerHTML='';
+  items.forEach(t=>{const b=document.createElement('button');
     b.className='chip'+(LB[key]===t?' on':'');b.textContent=t;
     b.addEventListener('click',()=>{LB[key]=t;drawBoard()});el.appendChild(b)});
 }
-function drawBoard(){
+async function drawBoard(){
   tabs($('#lbGroup'),['Players','Clubs','Countries'],'group');
-  tabs($('#lbCat'),['Overall','Sprint','Ocean','River','Marathon','Legends','Geography'],'cat');
-  tabs($('#lbPeriod'),['Today','This week','This month','All time'],'period');
-  let rows;
-  if(LB.group==='Clubs'){
-    const m={};SAMPLE.forEach(r=>m[r[1]]=(m[r[1]]||0)+r[3]);
-    rows=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([n,p])=>[n,'',null,p]);
-  }else if(LB.group==='Countries'){
-    const m={};SAMPLE.forEach(r=>m[r[2]]=(m[r[2]]||0)+r[3]);
-    rows=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([c,p])=>[(NMAP[c]?NMAP[c].flag+'  '+NMAP[c].name:c),'',null,p]);
-  }else rows=SAMPLE;
-  $('#lbRows').innerHTML=rows.map((r,i)=>'<div class="lbrow'+(r[0]==='Craig F.'?' me':'')+'"><span class="pos">'+(i+1)+
-    '</span><span><span class="who">'+r[0]+'</span>'+(r[1]?'<span class="club">'+r[1]+'</span>':'')+
-    '</span><span class="pts">'+r[3].toLocaleString()+'</span></div>').join('');
+  tabs($('#lbCat'),Object.keys(MODE_OF),'cat');
+  tabs($('#lbPeriod'),Object.keys(SINCE_OF),'period');
+  $('#lbRows').innerHTML='<div class="sample">Loading…</div>';
+  const days=SINCE_OF[LB.period];
+  const since=days?new Date(Date.now()-days*864e5).toISOString():null;
+  const fn={Players:'leaderboard_players',Clubs:'leaderboard_clubs',Countries:'leaderboard_countries'}[LB.group];
+  const {data,error}=await sb.rpc(fn,{p_mode:MODE_OF[LB.cat],p_since:since,p_limit:50});
+  if(error){$('#lbRows').innerHTML='<div class="sample">Could not load the board just now</div>';return}
+  if(!data||!data.length){
+    $('#lbRows').innerHTML='<div class="sample">Nobody here yet — be the first</div>';return}
+  $('#lbRows').innerHTML=data.map(r=>{
+    const who = LB.group==='Players' ? r.display_name
+              : LB.group==='Clubs'   ? r.club_name
+              : (NMAP[r.country_code]?NMAP[r.country_code].flag+'  '+NMAP[r.country_code].name:r.country_code);
+    const sub = LB.group==='Players' ? (r.club_name||'')
+              : LB.group==='Clubs'   ? (r.members+' member'+(r.members==1?'':'s'))
+              : (r.players+' player'+(r.players==1?'':'s'));
+    const me  = LB.group==='Players' && profile && r.user_id===user?.id;
+    return '<div class="lbrow'+(me?' me':'')+'"><span class="pos">'+r.place+'</span>'+
+      '<span><span class="who">'+who+'</span>'+(sub?'<span class="club">'+sub+'</span>':'')+'</span>'+
+      '<span class="pts">'+Number(r.total_points).toLocaleString()+'</span></div>';
+  }).join('');
 }
-$('#lbBtn').addEventListener('click',()=>{drawBoard();show('board')});
+$('#lbBtn').addEventListener('click',()=>{show('board');drawBoard()});
 $('#lbBack').addEventListener('click',()=>show('home'));
 
-/* ---- boot ---- */
+/* ============================================================
+   ANNOUNCEMENTS from the database
+   ============================================================ */
+const TAGMAP={questions:['q','New questions'],resource:['r','New resource'],feature:['f','Feature']};
+async function loadNews(){
+  const {data}=await sb.from('announcements').select('*').eq('active',true)
+    .order('published_at',{ascending:false}).limit(12);
+  if(!data)return;
+  NEWS=data.map(a=>({
+    id:a.id,
+    date:new Date(a.published_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),
+    tag:(TAGMAP[a.tag]||['f','Update'])[0],
+    tagLabel:(TAGMAP[a.tag]||['f','Update'])[1],
+    title:a.title, body:a.body
+  }));
+  renderNews();
+  const dot=$('#newsDot');
+  dot.style.display=unseenNews().length?'inline-block':'none';
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
 refreshBank();
-if(unseenNews().length){$('#newsDot').style.display='inline-block';renderNews();setTimeout(()=>openSheet('#newsScrim'),700)}
-else $('#newsDot').style.display='none';
+setAcct();
+loadNews();
+const {data:{session}}=await sb.auth.getSession();
+await onSession(session);
+if(unseenNews().length){renderNews();setTimeout(()=>openSheet('#newsScrim'),700)}
 </script>
 </body>
 </html>
