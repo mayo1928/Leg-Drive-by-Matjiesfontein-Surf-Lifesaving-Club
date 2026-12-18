@@ -122,7 +122,6 @@ footer{padding-block:20px 40px;color:var(--mut);font-size:13px}
 <div class="trim" aria-hidden="true"></div>
 <footer class="wrap"><p id="live">Connecting to the board…</p><p>Orders save straight to this board, so everyone can see who's having what. Change yours any time before the race. Questions: Craig, 082 536 2160.</p></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 const SB_URL='https://phrmzrqdalwcywqirghb.supabase.co',SB_KEY='sb_publishable_mH-G6sl2DlSvnhUpNBKi7g_1kwJ0g5u',TABLE='cpc_drinks';
@@ -139,7 +138,7 @@ const LOCKED={'Tayne Thompson':'Evaded CPC yet again with a tactical Mozam trip'
 const BOARD={};let open=null,saving=false,note='';const draft={};const NEW=[];let ALL=[];
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,40);
 const live=document.getElementById('live');
-const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+const API=SB_URL+'/rest/v1/'+TABLE,HDR={apikey:SB_KEY,'Content-Type':'application/json'};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum=d=>Object.values(d||{}).reduce((a,b)=>a+(+b||0),0);
 const clean=d=>{const o={};DRINKS.forEach(k=>{const n=Math.max(0,Math.min(20,parseInt(d?.[k])||0));if(n)o[k]=n});return o};
@@ -181,18 +180,26 @@ function render(){
 function apply(rows){
   rows.forEach(r=>{const n=norm(r.name);if(n.length>=2&&!LOCKED[n]&&(r.status==='racing'||r.status==='slacking'))BOARD[n]={s:r.status,d:clean(r.drinks)}});
 }
+let busy=false,lastSig='';
 async function load(){
-  if(!sb){live.textContent='Board offline: refresh to try again.';return}
-  const {data,error}=await sb.from(TABLE).select('name,status,drinks');
-  if(error){live.textContent='Could not reach the board. Refresh to try again.';return}
-  apply(data||[]);live.textContent='Live: updates appear as people save.';
-  const keep=open;render();open=keep;
+  if(busy)return;busy=true;
+  try{
+    const r=await fetch(API+'?select=name,status,drinks&t='+Date.now(),{headers:{apikey:SB_KEY},cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    const sig=JSON.stringify(data);const changed=sig!==lastSig;lastSig=sig;
+    if(changed){for(const k of Object.keys(BOARD))delete BOARD[k];apply(Array.isArray(data)?data:[])}
+    live.textContent='Live: updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'. Refreshes every few seconds.';
+    if(changed&&!saving)render();
+  }catch(e){live.textContent='Could not reach the board ('+(e.message||'network')+'). Retrying…'}
+  finally{busy=false}
 }
 async function save(name){
   const d=draft[name];if(!d||saving)return;
   saving=true;note='';render();
   const row={name,status:d.s,drinks:d.s==='racing'?clean(d.d):{},updated_at:new Date().toISOString()};
-  const {error}=sb?await sb.from(TABLE).upsert(row):{error:1};
+  let error=null;
+  try{const r=await fetch(API+'?on_conflict=name',{method:'POST',headers:{...HDR,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([row])});if(!r.ok)error=r.status}catch(e){error=e}
   saving=false;
   if(error){note='Not saved. Check your signal and try again.'}
   else{BOARD[name]={s:row.status,d:row.drinks};delete draft[name];note='Saved. Cheers!'}
@@ -219,8 +226,8 @@ document.getElementById('addf').addEventListener('submit',e=>{
   inp.value='';note='';render();document.querySelector(`[data-i="${ALL.indexOf(open)}"]`)?.scrollIntoView({block:'center'});
 });
 render();load();
-if(sb){sb.channel('cpc').on('postgres_changes',{event:'*',schema:'public',table:TABLE},p=>{if(p.new&&p.new.name){apply([p.new]);render()}}).subscribe();}
-setInterval(load,30000);
+setInterval(()=>{if(!document.hidden)load()},8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
 </script>
 </body>
