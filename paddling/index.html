@@ -59,15 +59,63 @@ h1{font-family:var(--display);font-weight:700;font-size:2.4rem;line-height:1;mar
 .empty{padding:40px 0;text-align:center;color:var(--muted)}
 footer{margin-top:32px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px;max-width:80ch}
 footer a{color:var(--accent)}
+.me{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
+.mer{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mer label{font-weight:600}
+.me select,.gform input,.reason select,.reason input{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px}
+.me select{flex:1 1 220px}
+.gform{display:flex;gap:8px;flex-wrap:wrap}.gform input{flex:1 1 200px}
+.gform button,.reason button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.reason button.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.live{margin:0;font-size:12.5px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:600;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pick{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.st{font:inherit;font-size:12px;font-weight:600;min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:transparent;cursor:pointer}
+.st[aria-pressed=true]{background:var(--c);color:#fff}
+.st-committed{--c:light-dark(#1a7f37,#4cc26b)}.st-interested{--c:light-dark(#0b6e8a,#5cc3df)}.st-potential{--c:light-dark(#9a5a00,#e0a040)}.st-not_interested{--c:light-dark(#5f6b6d,#9aa8aa)}.st-not_doing{--c:light-dark(#a03b3b,#e07c7c)}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 8px;color:#fff;background:var(--c)}
+.who{margin-top:6px;font-size:12.5px;color:var(--muted)}.who b{color:var(--fg);font-weight:600}
+.why{margin-top:4px;font-size:12.5px;color:var(--muted);font-style:italic}
+.reason{margin-top:8px;background:var(--warn-bg);border-radius:8px;padding:10px}
+.reason label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.rr{display:flex;flex-wrap:wrap;gap:6px}.rr select,.rr input{flex:1 1 180px}
+.tag.big{--c:light-dark(#aa3126,#e85434);color:var(--c)}
+.big{margin-top:14px;border:2px solid light-dark(#aa3126,#e85434);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.big h2{font-family:var(--display);font-size:1.5rem;margin:0}
+.big p{margin:4px 0 10px;color:var(--muted)}
+.bfr{border-top:1px solid var(--line);padding:10px 0}
+.bfr .nm{font-weight:600}.bfr .dt{color:var(--muted);font-size:13px}
+.prog{font-weight:600;color:var(--fg)}
+#club h2{font-family:var(--display);font-size:1.5rem;margin:22px 0 8px}
+.bf{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.bf h3{margin:0 0 6px;font-size:15px}
+.bf div{font-size:13px;margin-top:3px}
+details.pc{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+details.pc summary{cursor:pointer;padding:10px 14px;font-weight:600;min-height:44px}
+details.pc summary small{font-weight:400;color:var(--muted)}
+details.pc ul{margin:0;padding:0 14px 12px 32px;font-size:13px}
+details.pc li{margin:3px 0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:6px 12px;border-radius:6px;font-size:13px}
 @media (min-width:700px){.filters{position:sticky;top:0}}
 @media (max-width:640px){.ev{grid-template-columns:56px minmax(0,1fr)}.date .d{font-size:1.6rem}.links{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.links a{flex:1 1 auto}}
 </style>
 <div class="wrap">
   <h1>SA Paddling Calendar</h1>
-  <p class="sub">Every race on the South African paddling calendars, Dec 2026 to Dec 2027: river marathons, surfski and ocean races, flatwater marathons, sprints, slalom, canoe polo, junior Guppy League and school events, plus international ICF events. Compiled 18 Dec 2026 from the PaddleSport SA race calendar, the KZN Canoe Union calendar, organiser sites and the Seadog WhatsApp group. Dashed cards with amber dates are estimates.</p>
 
-  <div class="filters" role="search">
+  <section class="me" aria-label="Your plans">
+    <div class="mer"><label for="me">You are</label><select id="me"></select></div>
+    <form id="gform" class="gform"><input id="gname" maxlength="40" placeholder="Not on the list? Type your name" aria-label="Your name"><button type="submit">Add me</button></form>
+    <p id="live" class="live">Connecting to the club plans…</p>
+  </section>
+  <section id="big" class="big" hidden></section>
+  <div class="tabs" role="tablist" id="tabs">
+    <button type="button" role="tab" data-v="all" aria-selected="true">All races</button>
+    <button type="button" role="tab" data-v="mine" aria-selected="false">My calendar</button>
+    <button type="button" role="tab" data-v="club" aria-selected="false">Club plans</button>
+  </div>
+  <div class="filters" role="search" id="filters">
     <div class="row1">
       <input id="q" type="search" placeholder="Search race, venue, club" aria-label="Search">
       <select id="month" aria-label="Month"></select>
@@ -82,6 +130,7 @@ footer a{color:var(--accent)}
   </div>
 
   <div id="list"></div>
+  <div id="club" hidden></div>
 
   <footer>
     <div><b>Seadog dates are estimates.</b> Season 18 counted 10 races in 2026 (race 9 counted double), so races 11 to 18 are shown on the Fridays from 15 Jan to 5 Mar 2027. Season 19 is shown as 10 Fridays ending 10 Dec 2027. Check the Seadog WhatsApp group or Webscorer for the real dates.</div>
@@ -278,6 +327,22 @@ const now=new Date(),TODAY=new Date(now.getFullYear(),now.getMonth(),now.getDate
 E.forEach(ev=>{ev.D=pd(ev.d);ev.ED=ev.e?pd(ev.e):ev.D;ev.mk=ev.d.slice(0,7)});
 E.sort((a,b)=>a.D-b.D||a.n.localeCompare(b.n));
 const state={disc:new Set()};
+const API='https://phrmzrqdalwcywqirghb.supabase.co/rest/v1/cal_plans',KEY='sb_publishable_mH-G6sl2DlSvnhUpNBKi7g_1kwJ0g5u';
+const MEMBERS=['Anders Hart','Ant Lake','Brynde Kreft','Cam Hudson','Candice Murray','Christy Shrimpton','Craig Flanagan','Daniel Jacobs','Dom','Gustav Luisiano','Jessica Pollock','Kerri Flanagan','Mark Keeling','Murray Star','Nicki Notten','Ron Benjano','Shanti Lambert Stewart','Tayne Thompson','Uli Hart'];
+const ST=[['committed','100% committed'],['interested','Interested'],['potential','Potentially interested'],['not_interested','Not interested'],['not_doing','100% not doing']];
+const STL=Object.fromEntries(ST),NEG=new Set(['not_interested','not_doing']),POS=new Set(['committed','interested','potential']);
+const REASONS=["I'm tired","I'm too old","I don't know where my paddles are"];
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const norm=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,40);
+E.forEach(ev=>ev.id=ev.d+'-'+slug(ev.n));
+const BYID=Object.fromEntries(E.map(ev=>[ev.id,ev]));
+const fid=(d,re)=>(E.find(ev=>ev.d===d&&re.test(ev.n))||{}).id;
+const BIG=[[fid('2027-02-18',/Dusi/),'Dusi'],[fid('2027-07-14',/Berg/),'Berg'],[fid('2027-09-11',/Breede/),'Breede'],[fid('2027-10-01',/Fish/),'Fish'],[fid('2027-12-18',/Cape Point/),'Cape Point Challenge']].filter(b=>b[0]);
+const BIGS=new Set(BIG.map(b=>b[0]));
+let P={},me='',view='all',lastSig='',busy=false,dirty=false;const pend={},GUESTS=new Set();
+try{me=localStorage.getItem('sapc-me')||''}catch(e){}
+const people=()=>[...new Set([...MEMBERS,...GUESTS,...Object.keys(P),...(me?[me]:[])])].sort((a,b)=>a.localeCompare(b));
+const toast=t=>{const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,1800)};
 try{const s=JSON.parse(localStorage.getItem("sapc")||"{}");(s.disc||[]).forEach(d=>state.disc.add(d))}catch(e){}
 const months=[...new Set(E.map(e=>e.mk))];
 $("#month").innerHTML='<option value="">All months</option>'+months.map(m=>`<option value="${m}">${MON[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join("");
@@ -301,12 +366,51 @@ function row(ev){
   if(ev.s)links.push(`<a href="${esc(ev.s)}" target="_blank" rel="noopener">${ev.s===KN?"KNCU calendar":"PSA calendar"}</a>`);
   return `<article class="ev${ev.est?" est":""}">${dateBlock(ev)}<div>
     <p class="name">${esc(ev.n)}</p>
-    <div class="meta">${tags}<span class="prov">${ev.p.map(p=>PROV[p]).join(" / ")}</span><span>${esc(ev.v||"")}</span></div>
+    <div class="meta">${BIGS.has(ev.id)?'<span class="tag big">Big Five</span>':''}${tags}<span class="prov">${ev.p.map(p=>PROV[p]).join(" / ")}</span><span>${esc(ev.v||"")}</span></div>
     <div class="facts">${facts.join("")}</div>
     ${contact?`<div class="contact">${contact}</div>`:""}
     ${ev.note?`<div class="note">${esc(ev.note)}</div>`:""}
+    ${whoLine(ev.id)}${me?pickHtml(ev.id,'list'):''}
   </div><div class="links">${links.join("")}</div></article>`;
 }
+function whoLine(id){
+  const g={committed:[],interested:[],potential:[]};
+  for(const [n,pl] of Object.entries(P)){const x=pl[id];if(x&&g[x.s])g[x.s].push(n)}
+  const parts=[['committed','Committed'],['interested','Interested'],['potential','Maybe']].filter(([k])=>g[k].length).map(([k,l])=>`<b>${l}:</b> ${g[k].map(esc).join(', ')}`);
+  return parts.length?`<div class="who">${parts.join(' · ')}</div>`:'';
+}
+function pickHtml(id,where){
+  const cur=P[me]&&P[me][id],pd=pend[id],sel=pd?pd.s:(cur&&cur.s);
+  let h=`<div class="pick" role="group" aria-label="Your plan for this race">`+ST.map(([k,l])=>`<button type="button" class="st st-${k}" data-id="${id}" data-st="${k}" data-w="${where}" aria-pressed="${sel===k}">${l}</button>`).join('')+`</div>`;
+  if(pd&&pd.w===where)h+=`<div class="reason" data-id="${id}"><label for="rs-${where}-${id}">Why not? A reason is needed for the Big Five</label><div class="rr"><select id="rs-${where}-${id}" data-r="sel" data-id="${id}">${['',...REASONS,'Other'].map(o=>`<option value="${esc(o)}"${pd.sel===o?' selected':''}>${o?esc(o==='Other'?'Other (type your own)':o):'Choose a reason'}</option>`).join('')}</select>${pd.sel==='Other'?`<input data-r="txt" data-id="${id}" maxlength="200" placeholder="Your reason" aria-label="Your reason" value="${esc(pd.txt||'')}">`:''}<button type="button" data-r="save" data-id="${id}">Save</button><button type="button" class="ghost" data-r="cancel" data-id="${id}">Cancel</button></div></div>`;
+  else if(cur&&NEG.has(cur.s)&&cur.r)h+=`<div class="why">Your reason: ${esc(cur.r)}</div>`;
+  return h;
+}
+function renderBig(){
+  const el=$("#big");if(!me){el.hidden=true;return}
+  el.hidden=false;const mine=P[me]||{};const done=BIG.filter(([id])=>mine[id]).length;
+  el.innerHTML=`<h2>Matjiesfontein SLSC Big Five</h2><p>${esc(me)}, answer all five. Anything below potentially interested needs a reason. <span class="prog">${done} of ${BIG.length} answered${done===BIG.length?' ✓':''}</span></p>`+
+    BIG.map(([id,label])=>{const ev=BYID[id];return `<div class="bfr"><div class="nm">${esc(label)}</div><div class="dt">${ev.D.getDate()}${ev.e?'–'+ev.ED.getDate():''} ${MON[ev.D.getMonth()]} ${ev.D.getFullYear()}</div>${pickHtml(id,'big')}</div>`}).join('');
+}
+function renderClub(){
+  const all=people();
+  let h='<h2>Big Five: who is doing what</h2>'+BIG.map(([id,label])=>{
+    const by={};ST.forEach(([k])=>by[k]=[]);const none=[];
+    all.forEach(n=>{const x=P[n]&&P[n][id];x?by[x.s].push(x.r?`${esc(n)} <i>(${esc(x.r)})</i>`:esc(n)):none.push(esc(n))});
+    return `<div class="bf"><h3>${esc(label)}</h3>`+ST.filter(([k])=>by[k].length).map(([k,l])=>`<div><span class="pill st-${k}">${l}</span> ${by[k].join(', ')}</div>`).join('')+(none.length?`<div style="color:var(--muted)">Not answered yet: ${none.join(', ')}</div>`:'')+`</div>`}).join('');
+  const who=all.filter(n=>P[n]&&Object.keys(P[n]).length);
+  h+='<h2>Everyone\'s calendars</h2>'+(who.length?who.map(n=>{
+    const items=Object.entries(P[n]).map(([id,x])=>[BYID[id],x]).filter(([ev])=>ev).sort((a,b)=>a[0].D-b[0].D);
+    const c=k=>items.filter(([,x])=>x.s===k).length;
+    return `<details class="pc"><summary>${esc(n)} <small>${c('committed')} committed · ${c('interested')} interested · ${c('potential')} maybe</small></summary><ul>`+items.filter(([ev,x])=>POS.has(x.s)||BIGS.has(ev.id)).map(([ev,x])=>`<li>${ev.D.getDate()} ${MON[ev.D.getMonth()].slice(0,3)} · ${esc(ev.n)} <span class="pill st-${x.s}">${STL[x.s]}</span>${x.r?` <i>${esc(x.r)}</i>`:''}</li>`).join('')+`</ul></details>`}).join(''):'<p class="empty">No plans yet. Pick your name above and start marking races.</p>');
+  $("#club").innerHTML=h;
+}
+function fillMe(){
+  const s=$("#me");if(document.activeElement===s)return;
+  s.innerHTML='<option value="">Choose your name…</option>'+people().map(n=>`<option${n===me?' selected':''}>${esc(n)}</option>`).join('');
+}
+function refresh(){fillMe();renderBig();if(view==='club'){renderClub();$("#club").hidden=false;$("#list").hidden=true;$("#filters").hidden=true}else{$("#club").hidden=true;$("#list").hidden=false;$("#filters").hidden=false;render()}}
+function editing(){const a=document.activeElement;return a&&a.matches&&a.matches('input:not([type=checkbox]),select,textarea')&&!!a.closest('#big,#list,#club')}
 function render(){
   const q=$("#q").value.trim().toLowerCase(),m=$("#month").value,p=$("#prov").value,est=$("#est").checked,past=$("#past").checked;
   const res=E.filter(ev=>{
@@ -316,18 +420,68 @@ function render(){
     if(p&&!ev.p.includes(p))return false;
     if(state.disc.size&&!ev.t.some(t=>state.disc.has(t)))return false;
     if(q&&![ev.n,ev.v,ev.o,ev.p.map(x=>PROV[x]).join(" ")].join(" ").toLowerCase().includes(q))return false;
+    if(view==='mine'){const x=me&&P[me]&&P[me][ev.id];if(!x||!POS.has(x.s))return false}
     return true});
+  if(view==='mine'&&!me){$("#count").textContent='';$("#list").innerHTML='<div class="empty">Choose your name above to see your calendar.</div>';return}
   $("#count").textContent=`${res.length} race${res.length===1?"":"s"}`;
-  if(!res.length){$("#list").innerHTML='<div class="empty">No races match these filters. Clear a filter to see more.</div>';return}
+  if(!res.length){$("#list").innerHTML=`<div class="empty">${view==='mine'?'Nothing on your calendar yet. Mark races 100% committed, interested or potentially interested under All races.':'No races match these filters. Clear a filter to see more.'}</div>`;return}
   let html="",cur=null;const counts={};res.forEach(e=>counts[e.mk]=(counts[e.mk]||0)+1);
   res.forEach(ev=>{if(ev.mk!==cur){cur=ev.mk;html+=`<h2 class="month">${MON[+cur.slice(5)-1]} ${cur.slice(0,4)}<small>${counts[cur]} race${counts[cur]===1?"":"s"}</small></h2>`}html+=row(ev)});
   $("#list").innerHTML=html;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;
-  const done=()=>{const el=$("#toast");el.hidden=false;clearTimeout(done.t);done.t=setTimeout(()=>el.hidden=true,1200)};
+  const done=()=>toast("Copied");
   try{navigator.clipboard.writeText(b.dataset.copy).then(done).catch(()=>{})}catch(err){}});
+async function load(){
+  if(busy)return;busy=true;
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);
+    const r=await fetch(API+'?select=member,race_id,status,reason',{headers:{apikey:KEY},cache:'no-store',signal:ac.signal}).finally(()=>clearTimeout(to));
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const rows=await r.json(),sig=JSON.stringify(rows);
+    $("#live").textContent='Club plans live: updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.';
+    if(sig!==lastSig){lastSig=sig;const np={};rows.forEach(x=>{const n=norm(x.member);if(n.length<2||!STL[x.status])return;(np[n]=np[n]||{})[x.race_id]={s:x.status,r:x.reason||''}});P=np;if(editing())dirty=true;else refresh()}
+  }catch(e){$("#live").textContent='Could not reach the club plans ('+(e.message||'network')+'). Retrying…'}
+  finally{busy=false}
+}
+async function send(method,qs,body){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);
+  const r=await fetch(API+qs,{method,headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:body?JSON.stringify(body):undefined,signal:ac.signal}).finally(()=>clearTimeout(to));
+  if(!r.ok)throw new Error('HTTP '+r.status);
+}
+async function save(id,s,r){
+  const prev=P[me]&&P[me][id];(P[me]=P[me]||{})[id]={s,r:r||''};delete pend[id];refresh();
+  try{await send('POST','?on_conflict=member,race_id',[{member:me,race_id:id,status:s,reason:r||null,updated_at:new Date().toISOString()}]);toast('Saved')}
+  catch(e){if(prev)P[me][id]=prev;else delete P[me][id];refresh();toast('Not saved. Check your signal and try again.')}
+}
+async function clearPlan(id){
+  const prev=P[me]&&P[me][id];if(!prev)return;delete P[me][id];refresh();
+  try{await send('DELETE','?member=eq.'+encodeURIComponent(me)+'&race_id=eq.'+encodeURIComponent(id));toast('Cleared')}
+  catch(e){P[me][id]=prev;refresh();toast('Not saved. Check your signal and try again.')}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-st],button[data-r]");if(!b)return;
+  const id=b.dataset.id;
+  if(b.dataset.st){
+    if(!me){toast('Choose your name first');$("#me").focus();return}
+    const st=b.dataset.st,cur=P[me]&&P[me][id];
+    if(BIGS.has(id)&&NEG.has(st)){pend[id]={s:st,w:b.dataset.w,sel:'',txt:''};refresh();const s=document.querySelector(`.reason[data-id="${id}"] select`);s&&s.focus();return}
+    delete pend[id];
+    if(cur&&cur.s===st&&!BIGS.has(id)){clearPlan(id);return}
+    save(id,st,'');return}
+  const pd=pend[id];if(!pd)return;
+  if(b.dataset.r==='cancel'){delete pend[id];refresh();return}
+  if(b.dataset.r==='save'){const r=pd.sel==='Other'?norm(pd.txt).slice(0,200):pd.sel;if(!r){toast('Pick or type a reason first');return}save(id,pd.s,r)}
+});
+document.addEventListener("change",e=>{const s=e.target.closest('select[data-r="sel"]');if(!s)return;const pd=pend[s.dataset.id];if(!pd)return;pd.sel=s.value;refresh();const t=document.querySelector(`.reason[data-id="${s.dataset.id}"] input`);(t||document.querySelector(`.reason[data-id="${s.dataset.id}"] select`))?.focus()});
+document.addEventListener("input",e=>{const t=e.target.closest('input[data-r="txt"]');if(!t)return;const pd=pend[t.dataset.id];if(pd)pd.txt=t.value});
+document.addEventListener("focusout",()=>setTimeout(()=>{if(dirty&&!editing()){dirty=false;refresh()}},0));
+$("#me").addEventListener("change",e=>{me=e.target.value;try{localStorage.setItem('sapc-me',me)}catch(err){}Object.keys(pend).forEach(k=>delete pend[k]);refresh()});
+$("#gform").addEventListener("submit",e=>{e.preventDefault();const n=norm($("#gname").value);if(n.length<2){toast('Type your name');return}const hit=people().find(x=>x.toLowerCase()===n.toLowerCase());me=hit||n;if(!hit)GUESTS.add(n);$("#gname").value='';try{localStorage.setItem('sapc-me',me)}catch(err){}refresh();toast(hit?'Found you':'Added. Now answer the Big Five')});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;document.querySelectorAll("#tabs [data-v]").forEach(x=>x.setAttribute("aria-selected",x===b));refresh()});
+setInterval(()=>{if(!document.hidden)load()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 addEventListener("claude:export",e=>e.detail?.setRows?.("#list",E.map(ev=>({Date:ev.d+(ev.e?" to "+ev.e:""),Race:ev.n,Discipline:ev.t.join(", "),Province:ev.p.map(x=>PROV[x]).join(" / "),Venue:ev.v||"",Distance:ev.k||"",Organiser:ev.o||"",Contact:[ev.m,ev.ph].filter(Boolean).join(", "),Website:ev.w||"",Note:ev.note||"",Estimated:ev.est?"Yes":""}))));
-render();
+refresh();load();
 }
 </script>
 </body>
