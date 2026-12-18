@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SA Paddling Calendar</title>
+<meta name="claude:search" content="A filterable calendar of South African paddling races from December 2026 to December 2027: river marathons, surfski and ocean races, flatwater marathons, sprints, slalom and canoe polo. Each race shows dates, venue, distance where published, organiser contacts and links, grouped by month with filters for discipline and province.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f2f6f7,#0d1517);--surface:light-dark(#fff,#142023);--fg:light-dark(#14211f,#e4eeef);--muted:light-dark(#4f6265,#97abad);--line:light-dark(#d6e1e3,#263638);
+  --accent:light-dark(#0b6e8a,#5cc3df);--accent-ink:light-dark(#fff,#062028);--chip:light-dark(#e7eff1,#1c2b2e);--warn:light-dark(#9a5a00,#f0b35c);--warn-bg:light-dark(#fdf1df,#33270f);
+  --river:light-dark(#1f6fb2,#7fb6ec);--ocean:light-dark(#0b8a7d,#5fd3c4);--marathon:light-dark(#6a3fa0,#c39be8);--flat:light-dark(#7a6a2e,#d6c278);--sprint:light-dark(#b0413e,#ec8b8b);--slalom:light-dark(#a35a14,#e8a868);--polo:light-dark(#3d3d3d,#c9c9c9);
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--body);overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+h1{font-family:var(--display);font-weight:700;font-size:2.4rem;line-height:1;margin:0;letter-spacing:.01em}
+.sub{color:var(--muted);margin:6px 0 0;max-width:72ch}
+.filters{z-index:5;background:var(--bg);padding:12px 0;margin-top:14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.row1{display:flex;flex-wrap:wrap;gap:8px}
+.row1 input,.row1 select{font:inherit;font-size:16px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px}
+.row1 input{flex:1 1 220px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toggle{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.count{font-size:13px;color:var(--muted);margin-right:auto}
+.month{font-family:var(--display);font-weight:600;font-size:1.35rem;letter-spacing:.04em;text-transform:uppercase;margin:26px 0 8px;display:flex;align-items:baseline;gap:10px}
+.month small{font-family:var(--body);font-size:12px;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:400}
+.ev{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.ev.est{border-style:dashed}
+.date{font-family:var(--display);text-align:center;line-height:1;border-right:1px solid var(--line);padding-right:12px}
+.date .d{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums}
+.date .w{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.date .r{font-size:.8rem;color:var(--muted);margin-top:3px}
+.est .date .d{color:var(--warn)}
+.name{font-weight:600;font-size:15px;margin:0 0 3px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--muted);font-size:13px}
+.tag{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--c);border:1px solid currentColor;border-radius:4px;padding:1px 6px}
+.prov{font-weight:600;color:var(--fg)}
+.facts{margin-top:5px;font-size:13px;display:grid;gap:2px}
+.facts b{font-weight:500;color:var(--muted);margin-right:4px}
+.note{margin-top:6px;font-size:12.5px;color:var(--warn);background:var(--warn-bg);border-radius:4px;padding:3px 7px;display:inline-block}
+.contact{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cbtn{font:inherit;font-size:12.5px;background:var(--chip);border:1px solid var(--line);color:var(--fg);border-radius:5px;padding:4px 8px;cursor:pointer;font-variant-numeric:tabular-nums}
+.links{display:flex;flex-direction:column;gap:6px;min-width:96px}
+.links a{font-size:12.5px;font-weight:600;text-decoration:none;text-align:center;border-radius:6px;padding:8px 10px;border:1px solid var(--line);color:var(--fg);background:var(--surface)}
+.links a.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.empty{padding:40px 0;text-align:center;color:var(--muted)}
+footer{margin-top:32px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px;max-width:80ch}
+footer a{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:6px 12px;border-radius:6px;font-size:13px}
+@media (min-width:700px){.filters{position:sticky;top:0}}
+@media (max-width:640px){.ev{grid-template-columns:56px minmax(0,1fr)}.date .d{font-size:1.6rem}.links{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.links a{flex:1 1 auto}}
+</style>
+<div class="wrap">
+  <h1>SA Paddling Calendar</h1>
+  <p class="sub">Every race on the South African paddling calendars, Dec 2026 to Dec 2027: river marathons, surfski and ocean races, flatwater marathons, sprints, slalom, canoe polo, junior Guppy League and school events, plus international ICF events. Compiled 18 Dec 2026 from the PaddleSport SA race calendar, the KZN Canoe Union calendar, organiser sites and the Seadog WhatsApp group. Dashed cards with amber dates are estimates.</p>
+
+  <div class="filters" role="search">
+    <div class="row1">
+      <input id="q" type="search" placeholder="Search race, venue, club" aria-label="Search">
+      <select id="month" aria-label="Month"></select>
+      <select id="prov" aria-label="Province"></select>
+    </div>
+    <div class="chips" id="disc"></div>
+    <div class="chips">
+      <span class="count" id="count"></span>
+      <label class="toggle"><input type="checkbox" id="est" checked> Include estimated dates</label>
+      <label class="toggle"><input type="checkbox" id="past"> Show finished</label>
+    </div>
+  </div>
+
+  <div id="list"></div>
+
+  <footer>
+    <div><b>Seadog dates are estimates.</b> Season 18 counted 10 races in 2026 (race 9 counted double), so races 11 to 18 are shown on the Fridays from 15 Jan to 5 Mar 2027. Season 19 is shown as 10 Fridays ending 10 Dec 2027. Check the Seadog WhatsApp group or Webscorer for the real dates.</div>
+    <div><b>Everything on the federation calendars is here</b>, including junior Guppy League rounds, school events, canoe polo and international ICF events (filter by International). The live lists are the <a href="https://paddlesportsa.co.za/race-calendar/" target="_blank" rel="noopener">PaddleSport SA race calendar</a>, with KZN races on the <a href="https://kncu.co.za/calendar/" target="_blank" rel="noopener">KNCU calendar</a>. Entries for most races go through the Canoeing SA entry portal.</div>
+    <div>Distances are shown only where an organiser or race report publishes them. Club codes (BCC, VLC, DABS, etc.) are as listed by PaddleSport SA. Always confirm dates with the organiser before booking travel.</div>
+  </footer>
+</div>
+<div class="toast" id="toast" hidden>Copied</div>
+
+<script>
+{
+const PROV={WC:"Western Cape",EC:"Eastern Cape",KZN:"KwaZulu-Natal",FS:"Free State",NC:"Northern Cape",NTH:"Gauteng & north",TBC:"Venue TBC",INT:"International"};
+const DISC={River:"--river",Ocean:"--ocean",Marathon:"--marathon",Flatwater:"--flat",Sprint:"--sprint",Slalom:"--slalom",Polo:"--polo"};
+const PSA="https://paddlesportsa.co.za/race-calendar/",KN="https://kncu.co.za/calendar/";
+const SD={t:["Ocean"],p:["WC"],v:"Fish Hoek Beach, 18:00 start",k:"5 laps around the cans in Fish Hoek bay",f:"R70 at registration (2026 season), register on Webscorer",o:"Seadog Paddle Series, Fish Hoek",w:"https://www.seadogpaddleseries.co.za",est:1};
+const sd=(d,n)=>({...SD,d,n,note:"Estimated date. Seadog hasn't posted its 2027 dates yet."});
+// d,e ISO dates; t disciplines; p provinces; v venue; k distance; f fees; o organiser; m email; ph phone; w website; s source; note
+const E=[
+{d:"2026-12-19",e:"2026-12-20",n:"STBB Cape Point Challenge",t:["Ocean"],p:["WC"],v:"Scarborough / Witsand to Fish Hoek Beach",k:"About 52 km around Cape Point (singles and doubles). A 15 km ski race is also listed",m:"capepointc@gmail.com",w:"https://capepointchallenge.com",s:PSA,note:"Qualification needed for the main race"},
+{d:"2026-12-28",n:"PW Harvey Sporty Anderson Surfski",t:["Ocean"],p:["EC"],v:"Main Beach, St Francis Bay, 09:00",o:"SFPC (St Francis)",s:PSA},
+{d:"2026-12-30",n:"Fast Drak",t:["River"],p:["KZN"],v:"Castleburn Bridge to Mzimkulu River Lodge, Underberg",o:"CRU",s:KN},
+{d:"2027-01-10",n:"Midmar Mini Marathon",t:["Marathon"],p:["KZN"],v:"Midmar Dam (HMYC), 08:00",o:"Midmar Canoe Club",s:KN},
+{d:"2027-01-10",n:"DABS Dambusters",t:["Flatwater"],p:["NTH"],o:"DABS",s:PSA},
+sd("2027-01-15","Seadog #11 (Season 18)"),
+{d:"2027-01-15",n:"Marine Summer Series 1",t:["Ocean"],p:["KZN"],v:"Durban",o:"Marine Surf Lifesaving Club",s:KN},
+{d:"2027-01-16",n:"50 Miler",t:["River"],p:["KZN"],v:"Dusi Bridge, 07:00, to 1 km below Mfula Store",o:"Umzinyathi",s:KN},
+{d:"2027-01-17",n:"Inanda to Durban",t:["River"],p:["KZN"],v:"Umgeni River",o:"Kingfisher Canoe Club",s:KN},
+{d:"2027-01-17",n:"SA Games Gauteng Trials & Sprint Technical Day",t:["Sprint"],p:["NTH"],o:"VLC",s:PSA},
+sd("2027-01-22","Seadog #12 (Season 18)"),
+{d:"2027-01-22",n:"Marine Summer Series 2",t:["Ocean"],p:["KZN"],v:"Durban",o:"Marine Surf Lifesaving Club",s:KN},
+{d:"2027-01-23",n:"Elands",t:["River"],p:["NTH"],o:"LOW",s:PSA},
+{d:"2027-01-23",n:"KZN Interschools Sprints (SA Games trials)",t:["Sprint"],p:["KZN"],v:"Wembley College, Greytown",o:"Wembley",s:KN},
+sd("2027-01-29","Seadog #13 (Season 18)"),
+{d:"2027-01-30",e:"2027-01-31",n:"N3TC Drak Challenge",t:["River"],p:["KZN"],v:"Day 1 Swartberg Bridge to Hopewell Farm, Day 2 Castleburn Bridge to Swartberg Bridge (uMzimkhulu River)",k:"2 stages. A Drak Challenge short course is also offered",o:"Canyon",w:"https://drak.co.za",s:KN,note:"Back after the 2026 race was cancelled (foot-and-mouth)"},
+{d:"2027-01-30",n:"Knysna to Sedgefield",t:["Ocean"],p:["WC"],v:"Knysna to Sedgefield",o:"Knysna Canoe Club",s:PSA},
+{d:"2027-01-30",n:"WCCU Junior Sprint Series",t:["Sprint"],p:["WC"],o:"PCC",s:PSA},
+{d:"2027-01-31",n:"Oceana to Clifton Challenge",t:["Ocean"],p:["WC"],v:"Cape Town",o:"Freedom Paddle",s:PSA},
+sd("2027-02-05","Seadog #14 (Season 18)"),
+{d:"2027-02-05",n:"Marine Summer Series 3",t:["Ocean"],p:["KZN"],v:"Durban",o:"Marine Surf Lifesaving Club",s:KN},
+{d:"2027-02-06",e:"2027-02-07",n:"African Open & World Ranking Race",t:["Slalom"],p:["KZN"],o:"Umfolozi",s:KN,note:"SA team trials"},
+{d:"2027-02-06",n:"West Coast Canoe Challenge",t:["Flatwater"],p:["WC"],v:"West Coast, 10:00",o:"West Coast Canoe Club (René Boehm)",ph:"073 363 9866",s:PSA},
+{d:"2027-02-06",n:"Schools Kayak Cross",t:["Slalom"],p:["KZN"],v:"Treverton",o:"Hilton",s:KN},
+{d:"2027-02-07",n:"Campbells to Dusi Bridge",t:["River"],p:["KZN"],v:"Msunduzi River",o:"Eston",s:KN},
+{d:"2027-02-09",n:"VLC Night Race",t:["Flatwater"],p:["NTH"],v:"Victoria Lake, Germiston",o:"VLC",s:PSA},
+sd("2027-02-12","Seadog #15 (Season 18)"),
+{d:"2027-02-12",n:"Marine Summer Series 4",t:["Ocean"],p:["KZN"],v:"Durban",o:"Marine Surf Lifesaving Club",s:KN},
+{d:"2027-02-13",e:"2027-02-14",n:"Brak River Challenge",t:["Flatwater"],p:["EC"],o:"FRCC",s:PSA},
+{d:"2027-02-13",n:"Discovery Surfers",t:["Ocean"],p:["EC"],v:"East London",o:"Border Canoe Club",s:PSA},
+{d:"2027-02-13",e:"2027-02-14",n:"Gauteng Canoe Polo Trials",t:["Polo"],p:["NTH"],o:"VLC",ph:"083 267 7184",m:"info@psgauteng.co.za",s:PSA},
+{d:"2027-02-18",e:"2027-02-20",n:"Dusi Canoe Marathon (76th)",t:["River"],p:["KZN"],v:"Pietermaritzburg to Durban (start Bishopstowe Hall)",k:"About 120 km over 3 days, including portages. 2027 is a K1 year; K2s welcome",o:"Natal Canoe Club",m:"paddle@dusi.co.za",w:"https://www.dusi.co.za",s:KN},
+sd("2027-02-19","Seadog #16 (Season 18)"),
+{d:"2027-02-21",n:"WCCU Sprint Championships",t:["Sprint"],p:["WC"],o:"WCCU",s:PSA,note:"Provincial champs"},
+{d:"2027-02-21",n:"PSG Sprint Full Race Day",t:["Sprint"],p:["NTH"],v:"Roodeplaat Dam",s:PSA},
+{d:"2027-02-25",e:"2027-02-28",n:"SA Games (sprint)",t:["Sprint"],p:["NTH"],v:"Roodeplaat Dam",o:"SASCOC",s:PSA},
+sd("2027-02-26","Seadog #17 (Season 18)"),
+{d:"2027-02-26",n:"Marine Summer Series 5",t:["Ocean"],p:["KZN"],v:"Durban",o:"Marine Surf Lifesaving Club",s:KN},
+{d:"2027-02-27",n:"Little Fish Challenge",t:["River"],p:["EC"],o:"BWCC",s:PSA},
+{d:"2027-02-27",n:"Century City Sports Fest & Junior Sprint Series",t:["Sprint"],p:["WC"],v:"Century City, Cape Town",o:"CTY",s:PSA},
+{d:"2027-02-27",n:"Schools: Lower Lions River, Nguni to Midmar",t:["River"],p:["KZN"],o:"Hilton",s:KN},
+{d:"2027-02-27",n:"Interschools Kayak Cross",t:["Slalom"],p:["KZN"],o:"Treverton",s:KN},
+sd("2027-03-05","Seadog #18 (Season 18 final)"),
+{d:"2027-03-05",n:"Marine Summer Series 6",t:["Ocean"],p:["KZN"],v:"Durban",o:"Marine Surf Lifesaving Club",s:KN},
+{d:"2027-03-06",e:"2027-03-07",n:"KZN Sprints",t:["Sprint"],p:["KZN"],v:"Greytown",o:"KNCU",s:KN,note:"Provincial champs"},
+{d:"2027-03-07",n:"Short Vaal",t:["River"],p:["NTH"],v:"Venue TBC",o:"JCC",s:PSA},
+{d:"2027-03-12",n:"Marine Summer Series 7",t:["Ocean"],p:["KZN"],v:"Durban",o:"Marine Surf Lifesaving Club",s:KN},
+{d:"2027-03-13",e:"2027-03-14",n:"Umkomaas Canoe Marathon",t:["River"],p:["KZN"],v:"uMkhomazi River",k:"About 68 km over 2 days (current course)",o:"Kingfisher Canoe Club",s:KN},
+{d:"2027-03-13",e:"2027-03-14",n:"PSG Sprints / Schools Championships",t:["Sprint"],p:["NTH"],v:"Roodeplaat Dam",s:PSA,note:"Provincial champs"},
+{d:"2027-03-19",e:"2027-03-22",n:"Canoe Polo SA Champs",t:["Polo"],p:["WC"],v:"Knysna",s:PSA},
+{d:"2027-03-20",n:"High Altitude Surfski Champs",t:["Flatwater"],p:["NTH"],o:"DABS",s:PSA},
+{d:"2027-03-20",n:"WCCU Junior Sprint Series",t:["Sprint"],p:["WC"],o:"TYG",s:PSA},
+{d:"2027-03-26",e:"2027-03-29",n:"SA Sprint Championships",t:["Sprint"],p:["TBC"],o:"PaddleSport SA",s:PSA,note:"SA champs"},
+{d:"2027-03-27",n:"King of the Krom",t:["Flatwater"],p:["EC"],v:"Krom River, St Francis",o:"SFPC",s:PSA},
+{d:"2027-04-09",n:"DABS Short Course Friday Night Race 1",t:["Marathon"],p:["NTH"],o:"DABS",s:PSA},
+{d:"2027-04-17",n:"JCC Marathon Season Intro K1",t:["Marathon"],p:["NTH"],v:"Wemmer Pan, Johannesburg, 09:00",o:"JCC",ph:"083 267 7184",m:"info@psgauteng.co.za",s:PSA},
+{d:"2027-04-23",n:"DABS Short Course Friday Night Race 2",t:["Marathon"],p:["NTH"],o:"DABS",s:PSA},
+{d:"2027-04-24",n:"Clipery Clop Challenge",t:["River"],p:["EC"],o:"Border Canoe Club",s:PSA},
+{d:"2027-04-27",n:"Prescient Freedom Paddle",t:["Ocean"],p:["WC"],v:"V&A Waterfront (Oceana Power Boat Club), around Robben Island",k:"About 27 km around Robben Island. 15 km and 8 km options in past years",w:"https://freedompaddle.co.za",s:PSA,note:"Entries open 1 Feb 2027"},
+{d:"2027-05-01",n:"Chalumna Challenge",t:["River"],p:["EC"],o:"Border Canoe Club",s:PSA},
+{d:"2027-05-02",n:"DABS Short Course Sunday Race",t:["Marathon"],p:["NTH"],o:"DABS",s:PSA},
+{d:"2027-05-08",n:"Stanford Festival",t:["Flatwater"],p:["WC"],v:"Stanford",o:"STA",s:PSA},
+{d:"2027-05-09",n:"VLC Marathon K2 (PSG Series 1)",t:["Marathon"],p:["NTH"],v:"Victoria Lake, Germiston",o:"VLC",s:PSA},
+{d:"2027-05-15",n:"DABS Buffelspoort K1 (PSG Series 2)",t:["Marathon"],p:["NTH"],v:"Buffelspoort Dam",o:"DABS",s:PSA},
+{d:"2027-05-16",n:"DABS Buffelspoort K2 (PSG Series 3)",t:["Marathon"],p:["NTH"],v:"Buffelspoort Dam",o:"DABS",s:PSA},
+{d:"2027-05-22",n:"ERK Marathon K1 (PSG Series 4)",t:["Marathon"],p:["NTH"],o:"ERK",s:PSA},
+{d:"2027-05-22",e:"2027-05-23",n:"PEC K1 & K2 Marathon Championships",t:["Marathon"],p:["EC"],o:"SFPC",s:PSA,note:"Provincial champs"},
+{d:"2027-05-22",e:"2027-05-23",n:"WCCU K1 & K2 Marathon Championships",t:["Marathon"],p:["WC"],o:"PEN",s:PSA,note:"Provincial champs"},
+{d:"2027-05-30",n:"DABS Short Course Sunday Race",t:["Marathon"],p:["NTH"],o:"DABS",s:PSA},
+{d:"2027-06-05",n:"LCC Marathon Weekend K1 (PSG Series 5)",t:["Marathon"],p:["NTH"],o:"LCC",s:PSA},
+{d:"2027-06-06",n:"LCC Marathon Weekend K2 (PSG Series 6)",t:["Marathon"],p:["NTH"],o:"LCC",s:PSA},
+{d:"2027-06-06",n:"Guppy League Race 5: Illovo River Race",t:["River"],p:["KZN"],v:"Illovo River",o:"Toti",s:KN,note:"Junior Guppy League round"},
+{d:"2027-06-12",e:"2027-06-13",n:"SA Ocean Paddling Championships",t:["Ocean"],p:["KZN"],o:"PaddleSport SA",s:KN,note:"SA champs"},
+{d:"2027-06-12",n:"Berg Series: Paarl to Skooltjie",t:["River"],p:["WC"],v:"Berg River",o:"US",s:PSA},
+{d:"2027-06-12",n:"CCC Marathon K2 (PSG Series 7)",t:["Marathon"],p:["NTH"],o:"CCC",s:PSA},
+{d:"2027-06-19",n:"Berg Series: Gouda to Bridgetown",t:["River"],p:["WC"],v:"Berg River",o:"PRL",s:PSA},
+{d:"2027-06-19",e:"2027-06-20",n:"PSG Marathon Championships",t:["Marathon"],p:["NTH"],v:"Victoria Lake, Germiston",o:"VLC",s:PSA,note:"Provincial champs"},
+{d:"2027-06-26",n:"Berg Series: Hermon to Gouda",t:["River"],p:["WC"],v:"Berg River",o:"CTY",s:PSA},
+{d:"2027-07-02",e:"2027-07-04",n:"SA Marathon Championships",t:["Marathon"],p:["KZN"],o:"PaddleSport SA",s:KN,note:"SA champs"},
+{d:"2027-07-03",n:"Berg Series: Wellington to Hermon",t:["River"],p:["WC"],v:"Berg River",o:"TYG",s:PSA},
+{d:"2027-07-03",n:"Siyaphambili Series",t:["Ocean"],p:["TBC"],o:"Siyaphambili",s:PSA},
+{d:"2027-07-04",n:"Scottburgh to Brighton",t:["Ocean"],p:["KZN"],v:"Scottburgh to Brighton Beach",o:"NAT",s:KN},
+{d:"2027-07-14",e:"2027-07-17",n:"Berg River Canoe Marathon (65th)",t:["River"],p:["WC"],v:"Paarl, 09:00, to Velddrif",k:"About 240 km over 4 days",o:"Francois du Toit",ph:"082 561 7886",m:"info@berg.org.za",w:"https://berg.org.za",s:PSA,note:"65th anniversary race"},
+{d:"2027-07-18",n:"PSG Trilogy Race 1 (sprint)",t:["Sprint"],p:["NTH"],o:"PSG",s:PSA},
+{d:"2027-07-31",n:"Nekkies to Eilandia",t:["River"],p:["WC"],v:"Breede River",o:"US",s:PSA},
+{d:"2027-08-01",n:"PSG Trilogy Race 2 (sprint)",t:["Sprint"],p:["NTH"],v:"Roodeplaat Dam",o:"ACA",s:PSA},
+{d:"2027-08-07",e:"2027-08-08",n:"Tugela 20's",t:["River"],p:["KZN"],v:"Tugela River",o:"Michaelhouse",s:KN},
+{d:"2027-08-07",e:"2027-08-08",n:"Olifants Marathon",t:["River"],p:["WC"],v:"Olifants River",o:"MIL",s:PSA},
+{d:"2027-08-08",n:"Breakfast Series 1",t:["Ocean"],p:["EC"],o:"BWCC",s:PSA},
+{d:"2027-08-14",n:"Eilandia to Robertson K2",t:["River"],p:["WC"],v:"Breede River",o:"CTY",s:PSA},
+{d:"2027-08-15",n:"Breakfast Series 2",t:["Ocean"],p:["EC"],o:"BWCC",s:PSA},
+{d:"2027-08-21",n:"Giel van Deventer K2",t:["River"],p:["WC"],v:"Falcon River Estate, Breede River",o:"PRL",s:PSA},
+{d:"2027-08-22",n:"Breakfast Series 3",t:["Ocean"],p:["EC"],o:"BWCC",s:PSA},
+{d:"2027-08-28",n:"Robertson to Bonnievale K2",t:["River"],p:["WC"],v:"Breede River",o:"PEN",s:PSA},
+{d:"2027-08-29",n:"Breakfast Series 4",t:["Ocean"],p:["EC"],o:"BWCC",s:PSA},
+{d:"2027-09-05",n:"Kowie Intercity",t:["River"],p:["EC"],v:"Kowie River, Port Alfred",o:"Border Canoe Club",s:PSA},
+{d:"2027-09-11",e:"2027-09-12",n:"Breede River Canoe Marathon",t:["River"],p:["WC"],v:"Breede River",o:"MIL",s:PSA,note:"2026 race was cancelled"},
+{d:"2027-09-12",n:"Harbour 2 Harbour",t:["Ocean"],p:["WC"],o:"Fish Hoek Beach Sports Club",s:PSA},
+{d:"2027-09-12",n:"PSG Trilogy Race 3 (sprint)",t:["Sprint"],p:["NTH"],o:"PSG",s:PSA},
+{d:"2027-09-18",n:"Franschhoek to Paarl",t:["River"],p:["WC"],v:"Berg River",o:"STR",s:PSA},
+{d:"2027-09-18",e:"2027-09-19",n:"Pre Fish",t:["River"],p:["EC"],v:"Fish River",o:"FRCC",s:PSA},
+{d:"2027-09-24",e:"2027-09-25",n:"Liebenbergsvlei: SA K1 River Championships",t:["River"],p:["FS"],v:"Liebenbergsvlei River",o:"DABS / SCARC",s:PSA,note:"SA champs"},
+{d:"2027-09-24",n:"Vlei 2 Fish",t:["Ocean"],p:["WC"],o:"PEN",s:PSA},
+{d:"2027-09-25",n:"Stillbaai Surfski Classic",t:["Ocean"],p:["WC"],v:"Stilbaai",o:"STILL",s:PSA},
+{d:"2027-09-26",n:"Stillbaai River Classic",t:["River"],p:["WC"],v:"Goukou River, Stilbaai",o:"STILL",s:PSA},
+{d:"2027-10-01",e:"2027-10-02",n:"Fish River Canoe Marathon: SA K2 River Championships",t:["River"],p:["EC"],v:"Grassridge Dam to Cradock",k:"81.8 km over 2 days",o:"FRCC",w:"https://fishmarathon.org.za",s:PSA,note:"2026 race was cancelled (foot-and-mouth); organisers are committed to 2027"},
+sd("2027-10-08","Seadog #1 (Season 19)"),
+{d:"2027-10-10",n:"Lowveld Croc",t:["River"],p:["NTH"],o:"LCC",s:PSA},
+{d:"2027-10-10",n:"PSG Sprint Series Race 1",t:["Sprint"],p:["NTH"],o:"PSG",s:PSA},
+sd("2027-10-15","Seadog #2 (Season 19)"),
+{d:"2027-10-16",n:"Interschools Relay",t:["River"],p:["KZN"],o:"Epworth",s:KN},
+sd("2027-10-22","Seadog #3 (Season 19)"),
+{d:"2027-10-22",n:"Pirates Wall n Back",t:["Ocean"],p:["KZN"],v:"Durban",o:"Pirates Surf Lifesaving Club",s:KN},
+{d:"2027-10-23",n:"Lower Lions River: Trading Post to Midmar",t:["River"],p:["KZN"],o:"Wembley",s:KN},
+{d:"2027-10-24",n:"PSG Sprint Series Race 2",t:["Sprint"],p:["NTH"],o:"PSG",s:PSA},
+sd("2027-10-29","Seadog #4 (Season 19)"),
+{d:"2027-10-30",e:"2027-10-31",n:"Orange River Descent K2",t:["River"],p:["NC"],v:"Upington",o:"Upington",s:PSA},
+sd("2027-11-05","Seadog #5 (Season 19)"),
+{d:"2027-11-06",e:"2027-11-07",n:"Pete Marlin Surfski Race",t:["Ocean"],p:["EC"],v:"East London",k:"About 18 to 23 km a day, downwind, over 2 days (singles then doubles)",o:"Border Canoe Club",w:"https://petemarlin.co.za",s:PSA,note:"Cape Point Challenge qualifier in 2026"},
+sd("2027-11-12","Seadog #6 (Season 19)"),
+{d:"2027-11-13",e:"2027-11-14",n:"Lions River Descent",t:["River"],p:["KZN"],v:"Lions River to Midmar",o:"Midmar Canoe Club",s:KN},
+sd("2027-11-19","Seadog #7 (Season 19)"),
+{d:"2027-11-21",n:"PSG Sprint Series Final",t:["Sprint"],p:["NTH"],v:"Roodeplaat Dam",o:"ACA",s:PSA},
+sd("2027-11-26","Seadog #8 (Season 19)"),
+{d:"2027-11-27",e:"2027-11-28",n:"Vaal Marathon",t:["River"],p:["NTH"],v:"Vaal River",k:"Includes a short course for guppies",o:"JCC",s:PSA},
+{d:"2027-12-01",e:"2027-12-04",n:"PE2EL Surfski Challenge",t:["Ocean"],p:["EC"],v:"Gqeberha to East London",k:"About 244 to 250 km over 4 days",o:"Border Canoe Club",s:PSA,note:"Runs every second year"},
+sd("2027-12-03","Seadog #9 (Season 19)"),
+sd("2027-12-10","Seadog #10 (Season 19)"),
+{d:"2027-12-18",n:"Cape Point Challenge 2027",t:["Ocean"],p:["WC"],v:"Scarborough to Fish Hoek Beach",k:"About 52 km around Cape Point",o:"Fish Hoek Beach Sports Club",w:"https://capepointchallenge.com",s:PSA},
+{d:"2027-01-09",n:"KZN Canoe Polo Championships",t:["Polo"],p:["KZN"],s:KN,note:"Provincial champs"},
+{d:"2027-01-10",n:"Guppy League Race 1: Midmar",t:["Flatwater"],p:["KZN"],v:"Dukuduku Campsite, Midmar Dam, 11:00",o:"Midmar Canoe Club",s:KN,note:"Junior Guppy League round"},
+{d:"2027-01-23",n:"Guppy League Race 2: Wembley",t:["Sprint"],p:["KZN"],v:"Wembley College, Greytown",o:"Midmar Canoe Club",s:KN,note:"Junior Guppy League round"},
+{d:"2027-01-30",n:"Guppy League Race 3: Underberg",t:["River"],p:["KZN"],v:"Underberg",o:"Midmar Canoe Club",s:KN,note:"Junior Guppy League round"},
+{d:"2027-02-20",n:"KZN Champs Canoe Polo",t:["Polo"],p:["KZN"],o:"KZCU",s:PSA,note:"Provincial champs (also listed on the PSG calendar)"},
+{d:"2027-02-21",n:"Guppy League Race 4: Karkloof",t:["River"],p:["KZN"],v:"Karkloof",o:"Midmar Canoe Club",s:KN,note:"Junior Guppy League round"},
+{d:"2027-02-27",n:"Western Cape Champs Canoe Polo",t:["Polo"],p:["WC"],o:"WCCU",s:PSA,note:"Provincial champs"},
+{d:"2027-03-06",e:"2027-03-07",n:"WCCU Canoe Polo Championships",t:["Polo"],p:["WC"],v:"Ratanga Park, Cape Town",o:"PEN",s:PSA,note:"Provincial champs"},
+{d:"2027-05-01",n:"ICF Sprint Tour, Bratislava",t:["Sprint"],p:["INT"],v:"Bratislava, Slovakia",o:"SCF",s:PSA},
+{d:"2027-05-21",e:"2027-05-23",n:"ICF Sprint Tour, Bratislava",t:["Sprint"],p:["INT"],v:"Bratislava, Slovakia",s:PSA},
+{d:"2027-05-27",e:"2027-05-30",n:"ICF Sprint World Cup, Duisburg",t:["Sprint"],p:["INT"],v:"Duisburg, Germany",s:PSA},
+{d:"2027-06-04",e:"2027-06-06",n:"ICF Slalom World Cup, Prague",t:["Slalom"],p:["INT"],v:"Prague, Czechia",s:PSA},
+{d:"2027-06-11",e:"2027-06-13",n:"ICF Slalom World Cup, Augsburg",t:["Slalom"],p:["INT"],v:"Augsburg, Germany",s:PSA},
+{d:"2027-06-20",n:"Guppy League Race 6: Ballito marathon",t:["Marathon"],p:["KZN"],v:"Ballito",s:KN,note:"Junior Guppy League round"},
+{d:"2027-06-25",e:"2027-06-27",n:"ICF Slalom World Cup, Pau",t:["Slalom"],p:["INT"],v:"Pau, France",s:PSA},
+{d:"2027-06-27",n:"ICF Sprint Tour, Auronzo",t:["Sprint"],p:["INT"],v:"Auronzo, Italy",o:"FICK",s:PSA},
+{d:"2027-07-07",e:"2027-07-11",n:"ICF Junior & U23 Sprint World Championships",t:["Sprint"],p:["INT"],v:"Plovdiv, Bulgaria",s:PSA,note:"World champs"},
+{d:"2027-07-13",e:"2027-07-18",n:"Canoe Polo, Knysna",t:["Polo"],p:["WC"],v:"Knysna",o:"Knysna Canoe Club",s:PSA},
+{d:"2027-07-24",n:"Interschools Canoe Polo",t:["Polo"],p:["KZN"],v:"Treverton",o:"St Anne's",s:KN},
+{d:"2027-07-31",n:"Interschools Marathon",t:["Marathon"],p:["KZN"],v:"Inanda",o:"Kearsney",s:KN},
+{d:"2027-08-02",e:"2027-08-11",n:"Africa Youth Games (U16 to U23 sprint)",t:["Sprint"],p:["INT"],s:PSA},
+{d:"2027-08-07",e:"2027-08-08",n:"Guppy League Race 7: Tugela 20's",t:["River"],p:["KZN"],v:"Tugela River",s:KN,note:"Junior Guppy League round"},
+{d:"2027-08-11",e:"2027-08-15",n:"ICF Senior Sprint World Championships",t:["Sprint"],p:["INT"],v:"Szeged, Hungary",s:PSA,note:"World champs"},
+{d:"2027-08-20",e:"2027-08-22",n:"ICF Slalom World Cup, Lee Valley",t:["Slalom"],p:["INT"],v:"Lee Valley, UK",s:PSA},
+{d:"2027-08-27",e:"2027-09-10",n:"African Games: sprints",t:["Sprint"],p:["INT"],v:"Cairo, Egypt",o:"CAC",s:PSA},
+{d:"2027-08-30",e:"2027-09-05",n:"ICF Marathon World Championships",t:["Marathon"],p:["INT"],v:"Denmark",s:PSA,note:"World champs"},
+{d:"2027-09-05",n:"Guppy League Race 8: Kayak Cross Level 1",t:["Slalom"],p:["KZN"],s:KN,note:"Junior Guppy League round"},
+{d:"2027-09-06",n:"Olympic Hopes Regatta",t:["Sprint"],p:["INT"],v:"Poznan, Poland",s:PSA},
+{d:"2027-09-12",n:"Guppy League Race 9: Kayak Cross Level 2",t:["Slalom"],p:["KZN"],s:KN,note:"Junior Guppy League round"},
+{d:"2027-09-16",e:"2027-09-18",n:"ICF Sprint World Cup, Komatsu",t:["Sprint"],p:["INT"],v:"Komatsu, Japan",s:PSA},
+{d:"2027-09-23",e:"2027-09-24",n:"ICF Sprint World Cup, Tokyo",t:["Sprint"],p:["INT"],v:"Tokyo, Japan",s:PSA},
+{d:"2027-09-23",e:"2027-09-24",n:"LA2028 Test Event (sprint)",t:["Sprint"],p:["INT"],v:"Los Angeles, USA",s:PSA},
+{d:"2027-09-30",e:"2027-10-03",n:"ICF Ocean Racing World Championships",t:["Ocean"],p:["INT"],v:"Tahiti",s:PSA,note:"World champs"},
+{d:"2027-09-30",e:"2027-10-03",n:"ICF Slalom World Cup, Montgomery",t:["Slalom"],p:["INT"],v:"Montgomery, USA",s:PSA},
+{d:"2027-10-17",n:"PSG River Technique Focus Day 1",t:["River"],p:["NTH"],o:"PSG",s:PSA,note:"School Leagues Series"},
+{d:"2027-10-31",n:"PSG River Technique Focus Day 2",t:["River"],p:["NTH"],o:"PSG",s:PSA,note:"School Leagues Series"},
+{d:"2027-11-09",e:"2027-11-14",n:"ICF Junior & U23 Slalom World Championships",t:["Slalom"],p:["INT"],v:"Pattaya, Thailand",s:PSA,note:"World champs"},
+{d:"2027-11-13",n:"Guppy League Race 10: Lions River",t:["River"],p:["KZN"],v:"Lions River",s:KN,note:"Junior Guppy League round"},
+{d:"2027-11-14",n:"Guppy or K1 River Proficiency",t:["River"],p:["NTH"],o:"PSG",s:PSA,note:"School Leagues Series"},
+{d:"2027-12-28",n:"Sporty Anderson Surfski",t:["Ocean"],p:["EC"],v:"St Francis Bay",o:"SFPC",s:PSA}
+];
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"],WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const now=new Date(),TODAY=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+E.forEach(ev=>{ev.D=pd(ev.d);ev.ED=ev.e?pd(ev.e):ev.D;ev.mk=ev.d.slice(0,7)});
+E.sort((a,b)=>a.D-b.D||a.n.localeCompare(b.n));
+const state={disc:new Set()};
+try{const s=JSON.parse(localStorage.getItem("sapc")||"{}");(s.disc||[]).forEach(d=>state.disc.add(d))}catch(e){}
+const months=[...new Set(E.map(e=>e.mk))];
+$("#month").innerHTML='<option value="">All months</option>'+months.map(m=>`<option value="${m}">${MON[+m.slice(5)-1]} ${m.slice(0,4)}</option>`).join("");
+const provs=Object.keys(PROV).filter(p=>E.some(e=>e.p.includes(p)));
+$("#prov").innerHTML='<option value="">All provinces</option>'+provs.map(p=>`<option value="${p}">${PROV[p]}</option>`).join("");
+$("#disc").innerHTML=Object.keys(DISC).filter(d=>E.some(e=>e.t.includes(d))).map(d=>`<button class="chip" type="button" data-d="${d}" aria-pressed="${state.disc.has(d)}" style="--c:var(${DISC[d]})"><span class="dot"></span>${d}</button>`).join("");
+$("#disc").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const d=b.dataset.d;state.disc.has(d)?state.disc.delete(d):state.disc.add(d);b.setAttribute("aria-pressed",state.disc.has(d));try{localStorage.setItem("sapc",JSON.stringify({disc:[...state.disc]}))}catch(e){}render()});
+["#q","#month","#prov","#est","#past"].forEach(s=>$(s).addEventListener("input",render));
+function dateBlock(ev){
+  const r=ev.e&&ev.e!==ev.d?`to ${ev.ED.getDate()} ${MON[ev.ED.getMonth()].slice(0,3)}`:"";
+  return `<div class="date"><div class="d">${ev.D.getDate()}</div><div class="w">${WD[ev.D.getDay()]}</div>${r?`<div class="r">${r}</div>`:""}${ev.est?'<div class="r">est.</div>':""}</div>`;
+}
+function row(ev){
+  const tags=ev.t.map(t=>`<span class="tag" style="--c:var(${DISC[t]})">${t}</span>`).join("");
+  const facts=[`<div><b>Distance</b>${ev.k?esc(ev.k):'<span style="color:var(--muted)">Not published</span>'}</div>`];
+  if(ev.f)facts.push(`<div><b>Fees</b>${esc(ev.f)}</div>`);
+  if(ev.o)facts.push(`<div><b>Organiser</b>${esc(ev.o)}</div>`);
+  const contact=[ev.m,ev.ph].filter(Boolean).map(c=>`<button type="button" class="cbtn" data-copy="${esc(c)}" title="Copy">${esc(c)}</button>`).join("");
+  const links=[];
+  if(ev.w)links.push(`<a class="main" href="${esc(ev.w)}" target="_blank" rel="noopener">Website</a>`);
+  if(ev.s)links.push(`<a href="${esc(ev.s)}" target="_blank" rel="noopener">${ev.s===KN?"KNCU calendar":"PSA calendar"}</a>`);
+  return `<article class="ev${ev.est?" est":""}">${dateBlock(ev)}<div>
+    <p class="name">${esc(ev.n)}</p>
+    <div class="meta">${tags}<span class="prov">${ev.p.map(p=>PROV[p]).join(" / ")}</span><span>${esc(ev.v||"")}</span></div>
+    <div class="facts">${facts.join("")}</div>
+    ${contact?`<div class="contact">${contact}</div>`:""}
+    ${ev.note?`<div class="note">${esc(ev.note)}</div>`:""}
+  </div><div class="links">${links.join("")}</div></article>`;
+}
+function render(){
+  const q=$("#q").value.trim().toLowerCase(),m=$("#month").value,p=$("#prov").value,est=$("#est").checked,past=$("#past").checked;
+  const res=E.filter(ev=>{
+    if(!est&&ev.est)return false;
+    if(!past&&ev.ED<TODAY)return false;
+    if(m&&ev.mk!==m)return false;
+    if(p&&!ev.p.includes(p))return false;
+    if(state.disc.size&&!ev.t.some(t=>state.disc.has(t)))return false;
+    if(q&&![ev.n,ev.v,ev.o,ev.p.map(x=>PROV[x]).join(" ")].join(" ").toLowerCase().includes(q))return false;
+    return true});
+  $("#count").textContent=`${res.length} race${res.length===1?"":"s"}`;
+  if(!res.length){$("#list").innerHTML='<div class="empty">No races match these filters. Clear a filter to see more.</div>';return}
+  let html="",cur=null;const counts={};res.forEach(e=>counts[e.mk]=(counts[e.mk]||0)+1);
+  res.forEach(ev=>{if(ev.mk!==cur){cur=ev.mk;html+=`<h2 class="month">${MON[+cur.slice(5)-1]} ${cur.slice(0,4)}<small>${counts[cur]} race${counts[cur]===1?"":"s"}</small></h2>`}html+=row(ev)});
+  $("#list").innerHTML=html;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;
+  const done=()=>{const el=$("#toast");el.hidden=false;clearTimeout(done.t);done.t=setTimeout(()=>el.hidden=true,1200)};
+  try{navigator.clipboard.writeText(b.dataset.copy).then(done).catch(()=>{})}catch(err){}});
+addEventListener("claude:export",e=>e.detail?.setRows?.("#list",E.map(ev=>({Date:ev.d+(ev.e?" to "+ev.e:""),Race:ev.n,Discipline:ev.t.join(", "),Province:ev.p.map(x=>PROV[x]).join(" / "),Venue:ev.v||"",Distance:ev.k||"",Organiser:ev.o||"",Contact:[ev.m,ev.ph].filter(Boolean).join(", "),Website:ev.w||"",Note:ev.note||"",Estimated:ev.est?"Yes":""}))));
+render();
+}
+</script>
+</body>
+</html>
