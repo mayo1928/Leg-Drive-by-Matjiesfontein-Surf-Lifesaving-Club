@@ -112,6 +112,14 @@ details.pc li{margin:3px 0}
 .tally .rk{font-family:var(--display);font-size:1.4rem;width:2ch;color:var(--muted)}
 .tally .nm{flex:1;font-weight:600}.tally .ct{font-family:var(--display);font-size:1.4rem}
 .tally ul{margin:0;padding:0 14px 10px 46px;font-size:13px}
+.mapc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
+.mapc .seg{display:flex;gap:6px}
+.mapc button{font:inherit;font-weight:600;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.mapc button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mapc select{font:inherit;font-size:16px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px;flex:1 1 200px}
+#mapel{height:min(70vh,560px);border-radius:10px;border:1px solid var(--line);overflow:hidden;background:var(--chip)}
+.mapnote{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.leaflet-popup-content{font:13px/1.4 var(--body)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:6px 12px;border-radius:6px;font-size:13px}
 @media (min-width:700px){.filters{position:sticky;top:0}}
 @media (max-width:640px){.ev{grid-template-columns:56px minmax(0,1fr)}.date .d{font-size:1.6rem}.links{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.links a{flex:1 1 auto}}
@@ -129,6 +137,7 @@ details.pc li{margin:3px 0}
     <button type="button" role="tab" data-v="all" aria-selected="true">All races</button>
     <button type="button" role="tab" data-v="mine" aria-selected="false">My calendar</button>
     <button type="button" role="tab" data-v="club" aria-selected="false">Club plans</button>
+    <button type="button" role="tab" data-v="map" aria-selected="false">Heat map</button>
   </div>
   <div class="filters" role="search" id="filters">
     <div class="row1">
@@ -146,6 +155,11 @@ details.pc li{margin:3px 0}
 
   <div id="list"></div>
   <div id="club" hidden></div>
+  <div id="map" hidden>
+    <div class="mapc"><div class="seg" role="group" aria-label="Heat map type"><button type="button" data-hm="all" aria-pressed="true">All SA races</button><button type="button" data-hm="club" aria-pressed="false">Club wants to do</button></div><select id="hmwho" aria-label="Whose plans" hidden></select></div>
+    <div id="mapel" role="img" aria-label="Heat map of paddling races across South Africa"></div>
+    <p class="mapnote" id="mapnote"></p>
+  </div>
 
   <footer>
     <div><b>Seadog dates are estimates.</b> Season 18 counted 10 races in 2026 (race 9 counted double), so races 11 to 18 are shown on the Fridays from 15 Jan to 5 Mar 2027. Season 19 is shown as 10 Fridays ending 10 Dec 2027. Check the Seadog WhatsApp group or Webscorer for the real dates.</div>
@@ -357,6 +371,15 @@ let s=20261218;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s
 const SH=[...MEMBERS];for(let i=SH.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[SH[i],SH[j]]=[SH[j],SH[i]]}
 const LEAD={};E.filter(ev=>ev.p.includes('WC')).forEach((ev,i)=>LEAD[ev.id]=SH[i%SH.length]);
 const RAPI='https://phrmzrqdalwcywqirghb.supabase.co/rest/v1/race_reports';let R={},rSig='';const repOpen={},repDraft={};
+const GEO=[[/seadog|fish hoek|vlei 2 fish|harbour 2 harbour/,[-34.137,18.432]],[/robben|v&a|oceana|freedom paddle|century city|ratanga|clifton/,[-33.906,18.42]],[/velddrif/,[-32.78,18.16]],[/franschhoek|paarl|skooltjie/,[-33.734,18.962]],[/gouda|bridgetown/,[-33.3,19.05]],[/hermon/,[-33.44,18.96]],[/wellington/,[-33.64,19.01]],[/west coast canoe/,[-33.09,18.03]],[/knysna|sedgefield/,[-34.036,23.047]],[/stanford/,[-34.442,19.459]],[/stilbaai|stillbaai/,[-34.375,21.42]],[/olifants/,[-32.18,18.89]],[/nekkies/,[-33.64,19.45]],[/bonnievale/,[-33.93,20.1]],[/falcon river/,[-33.85,19.95]],[/eilandia|robertson/,[-33.8,19.88]],[/breede/,[-33.87,20.05]],
+[/st francis|krom|sporty anderson|sfpc/,[-34.17,24.84]],[/kowie|port alfred/,[-33.59,26.89]],[/cradock|fish river|pre fish|frcc|little fish/,[-32.17,25.62]],[/east london|pe2el|pete marlin|discovery surfers|border canoe|clipery|chalumna/,[-33.015,27.91]],
+[/drak|underberg|castleburn|swartberg/,[-29.79,29.5]],[/dusi|pietermaritzburg|campbells|50 miler/,[-29.62,30.39]],[/midmar|lions river/,[-29.5,30.19]],[/greytown|wembley/,[-29.06,30.59]],[/karkloof/,[-29.31,30.24]],[/umgeni|inanda/,[-29.7,30.87]],[/umkomaas|mkhomazi/,[-29.95,30.45]],[/illovo/,[-30.1,30.83]],[/tugela/,[-28.74,29.83]],[/treverton|kayak cross/,[-29.21,29.99]],[/ballito/,[-29.54,31.21]],[/scottburgh/,[-30.29,30.75]],[/umfolozi/,[-28.45,32.18]],
+[/victoria lake|vlc/,[-26.21,28.16]],[/roodeplaat|sa games|aca/,[-25.62,28.37]],[/buffelspoort/,[-25.78,27.48]],[/wemmer|jcc marathon/,[-26.23,28.06]],[/vaal/,[-26.9,27.46]],[/elands/,[-25.62,30.35]],[/lowveld|lcc/,[-25.47,30.97]],[/dabs|high altitude/,[-26.17,27.97]],[/liebenbergsvlei/,[-28.23,28.31]],[/upington|orange river/,[-28.45,21.25]]];
+const PDEF={WC:[-33.92,18.42],EC:[-33.96,25.6],KZN:[-29.86,31.03],NTH:[-26.2,28.05],FS:[-29.12,26.21],NC:[-28.45,21.25]};
+const geo=ev=>{if(ev.geo!==undefined)return ev.geo;const t=[ev.n,ev.v,ev.o].join(' ').toLowerCase();const g=GEO.find(([re])=>re.test(t));return ev.geo=g?g[1]:(PDEF[ev.p[0]]||null)};
+let hm='all',hmWho='',MAP=null,HEAT=null,MK=null,LL=null;
+function loadLeaflet(){if(LL)return LL;LL=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(c);
+  const a=document.createElement('script');a.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';a.onload=()=>{const b=document.createElement('script');b.src='https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js';b.onload=ok;b.onerror=no;document.head.appendChild(b)};a.onerror=no;document.head.appendChild(a)});return LL}
 let P={},me='',view='all',lastSig='',busy=false,dirty=false;const pend={},GUESTS=new Set();
 try{me=localStorage.getItem('sapc-me')||''}catch(e){}
 const people=()=>[...new Set([...MEMBERS,...GUESTS,...Object.keys(P),...(me?[me]:[])])].sort((a,b)=>a.localeCompare(b));
@@ -367,8 +390,8 @@ $("#month").innerHTML='<option value="">All months</option>'+months.map(m=>`<opt
 const provs=Object.keys(PROV).filter(p=>E.some(e=>e.p.includes(p)));
 $("#prov").innerHTML='<option value="">All provinces</option>'+provs.map(p=>`<option value="${p}">${PROV[p]}</option>`).join("");
 $("#disc").innerHTML=Object.keys(DISC).filter(d=>E.some(e=>e.t.includes(d))).map(d=>`<button class="chip" type="button" data-d="${d}" aria-pressed="${state.disc.has(d)}" style="--c:var(${DISC[d]})"><span class="dot"></span>${d}</button>`).join("");
-$("#disc").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const d=b.dataset.d;state.disc.has(d)?state.disc.delete(d):state.disc.add(d);b.setAttribute("aria-pressed",state.disc.has(d));try{localStorage.setItem("sapc",JSON.stringify({disc:[...state.disc]}))}catch(e){}render()});
-["#q","#month","#prov","#est","#past"].forEach(s=>$(s).addEventListener("input",render));
+$("#disc").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const d=b.dataset.d;state.disc.has(d)?state.disc.delete(d):state.disc.add(d);b.setAttribute("aria-pressed",state.disc.has(d));try{localStorage.setItem("sapc",JSON.stringify({disc:[...state.disc]}))}catch(e){}view==='map'?drawMap():render()});
+["#q","#month","#prov","#est","#past"].forEach(s=>$(s).addEventListener("input",()=>view==='map'?drawMap():render()));
 function dateBlock(ev){
   const r=ev.e&&ev.e!==ev.d?`to ${ev.ED.getDate()} ${MON[ev.ED.getMonth()].slice(0,3)}`:"";
   return `<div class="date"><div class="d">${ev.D.getDate()}</div><div class="w">${WD[ev.D.getDay()]}</div>${r?`<div class="r">${r}</div>`:""}${ev.est?'<div class="r">est.</div>':""}</div>`;
@@ -440,8 +463,38 @@ function fillMe(){
   const s=$("#me");if(document.activeElement===s)return;
   s.innerHTML='<option value="">Choose your name…</option>'+people().map(n=>`<option${n===me?' selected':''}>${esc(n)}</option>`).join('');
 }
-function refresh(){fillMe();renderBig();if(view==='club'){renderClub();$("#club").hidden=false;$("#list").hidden=true;$("#filters").hidden=true}else{$("#club").hidden=true;$("#list").hidden=false;$("#filters").hidden=false;render()}}
+function refresh(){fillMe();renderBig();$("#map").hidden=view!=='map';if(view==='club'){renderClub();$("#club").hidden=false;$("#list").hidden=true;$("#filters").hidden=true}else if(view==='map'){$("#club").hidden=true;$("#list").hidden=true;$("#filters").hidden=false;drawMap()}else{$("#club").hidden=true;$("#list").hidden=false;$("#filters").hidden=false;render()}}
 function editing(){const a=document.activeElement;return a&&a.matches&&a.matches('input:not([type=checkbox]),select,textarea')&&!!a.closest('#big,#list,#club')}
+function filtered(){
+  const q=$("#q").value.trim().toLowerCase(),m=$("#month").value,p=$("#prov").value,est=$("#est").checked,past=$("#past").checked;
+  return E.filter(ev=>{
+    if(!est&&ev.est)return false;
+    if(!past&&ev.ED<TODAY)return false;
+    if(m&&ev.mk!==m)return false;
+    if(p&&!ev.p.includes(p))return false;
+    if(state.disc.size&&!ev.t.some(t=>state.disc.has(t)))return false;
+    if(q&&![ev.n,ev.v,ev.o,ev.p.map(x=>PROV[x]).join(" ")].join(" ").toLowerCase().includes(q))return false;
+    return true});
+}
+const W={committed:3,interested:2,potential:1};
+async function drawMap(){
+  const sel=$("#hmwho");sel.hidden=hm!=='club';
+  if(hm==='club'&&document.activeElement!==sel)sel.innerHTML='<option value="">Everyone in the club</option>'+people().filter(n=>P[n]&&Object.values(P[n]).some(x=>W[x.s])).map(n=>`<option${n===hmWho?' selected':''}>${esc(n)}</option>`).join('');
+  const races=filtered().filter(ev=>!ev.p.includes('INT')&&geo(ev));
+  const spots={};
+  races.forEach(ev=>{let w=1,who=[];
+    if(hm==='club'){w=0;for(const [n,pl] of Object.entries(P)){if(hmWho&&n!==hmWho)continue;const x=pl[ev.id];if(x&&W[x.s]){w+=W[x.s];who.push(n)}}if(!w)return}
+    const g=geo(ev),k=g.join(',');(spots[k]=spots[k]||{g,w:0,l:[]});spots[k].w+=w;spots[k].l.push([ev,who])});
+  const S=Object.values(spots),max=Math.max(1,...S.map(s=>s.w));
+  $("#count").textContent=`${races.length} race${races.length===1?'':'s'} on the map`;
+  $("#mapnote").textContent=(hm==='club'?(S.length?`Weighted by plans: 100% committed counts 3, interested 2, potentially interested 1. ${hmWho?esc(hmWho)+"'s":'Whole club'} plans across ${S.reduce((a,s)=>a+s.l.length,0)} races.`:'No plans to show yet. Mark races under All races and they appear here.'):`${races.length} races in South Africa.`)+' Uses the filters above. Locations are approximate (town or club area); international races are left out. Tap a dot for the races there.';
+  try{await loadLeaflet()}catch(e){$("#mapel").innerHTML='<div class="empty">The map could not load. Check your signal and try again.</div>';return}
+  if(!MAP){MAP=L.map('mapel',{scrollWheelZoom:false}).setView([-29.5,25],5);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'&copy; OpenStreetMap contributors'}).addTo(MAP)}
+  setTimeout(()=>MAP.invalidateSize(),0);
+  if(HEAT)MAP.removeLayer(HEAT);if(MK)MAP.removeLayer(MK);
+  HEAT=L.heatLayer(S.map(s=>[s.g[0],s.g[1],s.w/max]),{radius:34,blur:24,maxZoom:8,minOpacity:.35}).addTo(MAP);
+  MK=L.layerGroup(S.map(s=>L.circleMarker(s.g,{radius:4,weight:1,color:'#fff',fillColor:'#0b6e8a',fillOpacity:.9}).bindPopup(`<b>${s.l.length} race${s.l.length===1?'':'s'}</b><br>`+s.l.slice(0,30).map(([ev,who])=>`${ev.D.getDate()} ${MON[ev.D.getMonth()].slice(0,3)} · ${esc(ev.n)}${who.length?` <i>(${who.map(esc).join(', ')})</i>`:''}`).join('<br>')+(s.l.length>30?`<br>…and ${s.l.length-30} more`:'')))).addTo(MAP);
+}
 function render(){
   const q=$("#q").value.trim().toLowerCase(),m=$("#month").value,p=$("#prov").value,est=$("#est").checked,past=$("#past").checked;
   const res=E.filter(ev=>{
@@ -519,6 +572,8 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(dirty&&!editing()){d
 $("#me").addEventListener("change",e=>{me=e.target.value;try{localStorage.setItem('sapc-me',me)}catch(err){}Object.keys(pend).forEach(k=>delete pend[k]);refresh()});
 $("#gform").addEventListener("submit",e=>{e.preventDefault();const n=norm($("#gname").value);if(n.length<2){toast('Type your name');return}const hit=people().find(x=>x.toLowerCase()===n.toLowerCase());me=hit||n;if(!hit)GUESTS.add(n);$("#gname").value='';try{localStorage.setItem('sapc-me',me)}catch(err){}refresh();toast(hit?'Found you':'Added. Now answer the Big Five')});
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;document.querySelectorAll("#tabs [data-v]").forEach(x=>x.setAttribute("aria-selected",x===b));refresh()});
+document.querySelector('#map .seg').addEventListener("click",e=>{const b=e.target.closest("[data-hm]");if(!b)return;hm=b.dataset.hm;document.querySelectorAll('#map [data-hm]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(hm==='club'&&!hmWho&&me)hmWho='';drawMap()});
+$("#hmwho").addEventListener("change",e=>{hmWho=e.target.value;drawMap()});
 setInterval(()=>{if(!document.hidden)load()},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 addEventListener("claude:export",e=>e.detail?.setRows?.("#list",E.map(ev=>({Date:ev.d+(ev.e?" to "+ev.e:""),Race:ev.n,Discipline:ev.t.join(", "),Province:ev.p.map(x=>PROV[x]).join(" / "),Venue:ev.v||"",Distance:ev.k||"",Organiser:ev.o||"",Contact:[ev.m,ev.ph].filter(Boolean).join(", "),Website:ev.w||"",Note:ev.note||"",Estimated:ev.est?"Yes":""}))));
