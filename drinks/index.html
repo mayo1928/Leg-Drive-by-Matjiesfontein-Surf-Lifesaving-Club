@@ -97,11 +97,18 @@ header .event{margin:6px 0 0;font-weight:700;color:#1a1412;font-size:15px}
 .hint{font-size:13px;color:var(--mut);margin:8px 0 0}
 .grp{margin:14px 0 2px;font:20px 'Patrick Hand SC',Inter,sans-serif;color:var(--red)}
 .none{margin:0;color:var(--mut);font-size:14px}
+.gst{font-size:12px;font-weight:500;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:4px}
+.add{margin-top:16px;padding:14px;border:2px dashed var(--line);border-radius:14px}
+.add label{display:block;font-weight:700;margin-bottom:8px}
+.add div{display:flex;gap:8px}
+.add input{flex:1;min-height:48px;font:16px Inter,sans-serif;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.add button{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
 </style>
 <section class="list wrap" aria-labelledby="lh">
   <h2 id="lh">Club members</h2>
-  <p>One line per member of the club WhatsApp group. Tap your name to order.</p>
+  <p>One line per member of the club WhatsApp group, plus any guests. Tap your name to order.</p>
   <div id="rows"></div>
+  <form id="addf" class="add"><label for="gname">Not on the list? Add your name and order like a member.</label><div><input id="gname" maxlength="40" autocomplete="name" placeholder="Your name"><button type="submit">Add me</button></div><p id="gmsg" class="hint" role="status"></p></form>
 </section>
 
 <style>
@@ -123,7 +130,8 @@ const MENU=[
 ];
 const DRINKS=MENU.flatMap(([,l])=>l);
 const MEMBERS=['Anders Hart','Ant Lake','Brynde Kreft','Cam Hudson','Candice Murray','Christy Shrimpton','Craig Flanagan','Daniel Jacobs','Dom','Gustav Luisiano','Jessica Pollock','Kerri Flanagan','Mark Keeling','Murray Star','Nicki Notten','Ron Benjano','Shanti Lambert Stewart','Tayne Thompson','Uli Hart'];
-const BOARD={};let open=null,saving=false,note='';const draft={};
+const BOARD={};let open=null,saving=false,note='';const draft={};const NEW=[];let ALL=[];
+const norm=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,40);
 const live=document.getElementById('live');
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -155,14 +163,16 @@ function panel(name,i){
   </div>`;
 }
 function render(){
-  document.getElementById('rows').innerHTML=MEMBERS.map((n,i)=>{
+  const guests=[...new Set([...Object.keys(BOARD).filter(n=>!MEMBERS.includes(n)),...NEW])].sort((a,b)=>a.localeCompare(b));
+  ALL=[...MEMBERS,...guests];
+  document.getElementById('rows').innerHTML=ALL.map((n,i)=>{
     const o=BOARD[n],cls=!o?'':o.s==='racing'?'r':'s',lab=!o?'Waiting':o.s==='racing'?'Racing':'Slacking';
-    return `<div class="row"><button type="button" data-i="${i}" aria-expanded="${open===i}" aria-controls="p${i}"><span class="who">${esc(n)}<small>${esc(summary(o))}</small></span><span class="tag ${cls}">${lab}</span></button>${open===i?panel(n,i):''}</div>`;
+    return `<div class="row"><button type="button" data-i="${i}" aria-expanded="${open===n}" aria-controls="p${i}"><span class="who">${esc(n)}${MEMBERS.includes(n)?'':' <span class="gst">guest</span>'}<small>${esc(summary(o))}</small></span><span class="tag ${cls}">${lab}</span></button>${open===n?panel(n,i):''}</div>`;
   }).join('');
   totals();
 }
 function apply(rows){
-  rows.forEach(r=>{if(MEMBERS.includes(r.name)&&(r.status==='racing'||r.status==='slacking'))BOARD[r.name]={s:r.status,d:clean(r.drinks)}});
+  rows.forEach(r=>{const n=norm(r.name);if(n.length>=2&&(r.status==='racing'||r.status==='slacking'))BOARD[n]={s:r.status,d:clean(r.drinks)}});
 }
 async function load(){
   if(!sb){live.textContent='Board offline: refresh to try again.';return}
@@ -183,14 +193,22 @@ async function save(name){
 }
 document.getElementById('rows').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.i!==undefined){const i=+b.dataset.i;open=open===i?null:i;note='';render();document.querySelector(`[data-i="${i}"]`)?.focus();return}
-  const name=MEMBERS[open];
+  if(b.dataset.i!==undefined){const i=+b.dataset.i,n=ALL[i];open=open===n?null:n;note='';render();document.querySelector(`[data-i="${ALL.indexOf(n)}"]`)?.focus();return}
+  const name=open;if(name==null)return;
   if(b.dataset.a==='save'){if(b.getAttribute('aria-disabled')!=='true')save(name);return}
   const d=draft[name];if(!d)return;note='';
   if(b.dataset.a==='s')d.s=b.dataset.v;
   else{const k=DRINKS[+b.dataset.k];d.d[k]=Math.max(0,Math.min(20,(d.d[k]||0)+(b.dataset.a==='p'?1:-1)))}
   const sel=b.dataset.a==='s'?`[data-v="${b.dataset.v}"]`:`[data-a="${b.dataset.a}"][data-k="${b.dataset.k}"]`;
-  render();document.querySelector('#p'+open+' '+sel)?.focus();
+  render();document.querySelector('#p'+ALL.indexOf(open)+' '+sel)?.focus();
+});
+document.getElementById('addf').addEventListener('submit',e=>{
+  e.preventDefault();const inp=document.getElementById('gname'),msg=document.getElementById('gmsg');
+  const n=norm(inp.value);if(n.length<2){msg.textContent='Please type your name.';return}
+  const hit=ALL.find(x=>x.toLowerCase()===n.toLowerCase());
+  if(hit){open=hit;msg.textContent='You\'re already on the list. Your line is open above.'}
+  else{NEW.push(n);open=n;msg.textContent='Added. Choose racing or slacking above, then save.'}
+  inp.value='';note='';render();document.querySelector(`[data-i="${ALL.indexOf(open)}"]`)?.scrollIntoView({block:'center'});
 });
 render();load();
 if(sb){sb.channel('cpc').on('postgres_changes',{event:'*',schema:'public',table:TABLE},p=>{if(p.new&&p.new.name){apply([p.new]);render()}}).subscribe();}
