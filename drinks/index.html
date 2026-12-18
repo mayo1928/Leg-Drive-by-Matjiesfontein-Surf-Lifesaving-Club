@@ -97,6 +97,11 @@ header .event{margin:6px 0 0;font-weight:700;color:#1a1412;font-size:15px}
 .hint{font-size:13px;color:var(--mut);margin:8px 0 0}
 .grp{margin:14px 0 2px;font:20px 'Patrick Hand SC',Inter,sans-serif;color:var(--red)}
 .none{margin:0;color:var(--mut);font-size:14px}
+.row.locked{border-left-color:light-dark(#b5b5b5,#555);background:light-dark(#ececec,#2a2a2a);color:light-dark(#666,#a3a3a3)}
+.row.locked .who small{color:inherit}
+.row.locked .tag{background:light-dark(#dcdcdc,#3a3a3a);color:inherit;border-color:transparent}
+.lk{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:56px}
+.lk small{font-style:italic}
 .gst{font-size:12px;font-weight:500;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:4px}
 .add{margin-top:16px;padding:14px;border:2px dashed var(--line);border-radius:14px}
 .add label{display:block;font-weight:700;margin-bottom:8px}
@@ -130,6 +135,7 @@ const MENU=[
 ];
 const DRINKS=MENU.flatMap(([,l])=>l);
 const MEMBERS=['Anders Hart','Ant Lake','Brynde Kreft','Cam Hudson','Candice Murray','Christy Shrimpton','Craig Flanagan','Daniel Jacobs','Dom','Gustav Luisiano','Jessica Pollock','Kerri Flanagan','Mark Keeling','Murray Star','Nicki Notten','Ron Benjano','Shanti Lambert Stewart','Tayne Thompson','Uli Hart'];
+const LOCKED={'Tayne Thompson':'Evaded CPC yet again with a tactical Mozam trip'};
 const BOARD={};let open=null,saving=false,note='';const draft={};const NEW=[];let ALL=[];
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,40);
 const live=document.getElementById('live');
@@ -166,13 +172,14 @@ function render(){
   const guests=[...new Set([...Object.keys(BOARD).filter(n=>!MEMBERS.includes(n)),...NEW])].sort((a,b)=>a.localeCompare(b));
   ALL=[...MEMBERS,...guests];
   document.getElementById('rows').innerHTML=ALL.map((n,i)=>{
+    if(LOCKED[n])return `<div class="row locked"><div class="lk"><span class="who">${esc(n)}<small>${esc(LOCKED[n])}</small></span><span class="tag">Excused</span></div></div>`;
     const o=BOARD[n],cls=!o?'':o.s==='racing'?'r':'s',lab=!o?'Waiting':o.s==='racing'?'Racing':'Slacking';
     return `<div class="row"><button type="button" data-i="${i}" aria-expanded="${open===n}" aria-controls="p${i}"><span class="who">${esc(n)}${MEMBERS.includes(n)?'':' <span class="gst">guest</span>'}<small>${esc(summary(o))}</small></span><span class="tag ${cls}">${lab}</span></button>${open===n?panel(n,i):''}</div>`;
   }).join('');
   totals();
 }
 function apply(rows){
-  rows.forEach(r=>{const n=norm(r.name);if(n.length>=2&&(r.status==='racing'||r.status==='slacking'))BOARD[n]={s:r.status,d:clean(r.drinks)}});
+  rows.forEach(r=>{const n=norm(r.name);if(n.length>=2&&!LOCKED[n]&&(r.status==='racing'||r.status==='slacking'))BOARD[n]={s:r.status,d:clean(r.drinks)}});
 }
 async function load(){
   if(!sb){live.textContent='Board offline: refresh to try again.';return}
@@ -206,6 +213,7 @@ document.getElementById('addf').addEventListener('submit',e=>{
   e.preventDefault();const inp=document.getElementById('gname'),msg=document.getElementById('gmsg');
   const n=norm(inp.value);if(n.length<2){msg.textContent='Please type your name.';return}
   const hit=ALL.find(x=>x.toLowerCase()===n.toLowerCase());
+  if(hit&&LOCKED[hit]){msg.textContent='That name is taken.';return}
   if(hit){open=hit;msg.textContent='You\'re already on the list. Your line is open above.'}
   else{NEW.push(n);open=n;msg.textContent='Added. Choose racing or slacking above, then save.'}
   inp.value='';note='';render();document.querySelector(`[data-i="${ALL.indexOf(open)}"]`)?.scrollIntoView({block:'center'});
