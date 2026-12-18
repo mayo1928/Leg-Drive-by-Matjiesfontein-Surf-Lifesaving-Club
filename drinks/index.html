@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cape Point drinks pre-order</title>
+<meta name="claude:search" content="A mobile pre-order board for after-race drinks at a surf lifesaving club event. Each club member taps their name, chooses racing or slacking, picks drinks, and sends the order by WhatsApp. A shared board lists every member's choice and running totals, in the club's rock-art red with red and yellow lifesaving trim. Orders save live for everyone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand+SC&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140b0a);--ink:light-dark(#1a1412,#f6efe9);--mut:light-dark(#5c524d,#c9bcb4);--red:#aa3126;--yel:#ffd100;--card:light-dark(#fff6f2,#241412);--line:light-dark(#ecd9d2,#3d2522)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:'Patrick Hand SC',Inter,sans-serif;font-weight:400;letter-spacing:.5px}
+.trim{height:14px;background:linear-gradient(90deg,var(--red) 50%,var(--yel) 50%);background-size:56px 100%}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+button,a.btn{font:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#fff;color:#1a1412;text-align:center}
+header .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:18px}
+.logo{width:min(300px,72vw);height:auto;display:block}
+header h1{font-size:40px;line-height:1.05;margin:4px 0 0;color:#aa3126}
+header p{margin:0 0 18px;font-size:17px;max-width:30em}
+.band{background:var(--red);color:#fff;padding:14px 0;font-weight:700;font-size:15px;text-align:center;border-top:4px solid var(--yel);border-bottom:4px solid var(--yel)}
+</style>
+<div class="trim" aria-hidden="true"></div>
+<header>
+  <div class="wrap">
+    <img class="logo" src="logo.png" alt="Matjiesfontein S.L.S.C.">
+    <h1>Cape Point Challenge after-race drinks</h1>
+    <p>Pre-order now and your drinks will be waiting at the finish. Tap your name, tell us if you're racing or slacking, and save your order.</p>
+  </div>
+  <div class="band"><div class="wrap">A goodwill gesture on behalf of this year's non-paddlers. Cheers to the racers.</div></div>
+</header>
+
+<style>
+.tot{padding-block:22px 8px}
+.tot h2{font-size:26px;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--yel);border-radius:12px;padding:10px 12px}
+.stat .num{font-size:30px;line-height:1;color:var(--red)}
+.stat span{display:block;font-size:13px;color:var(--mut)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.2em;align-items:center;gap:8px;font-size:14px}
+.track{height:12px;border-radius:6px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.fill{height:100%;background:var(--red)}
+.bar b{text-align:end}
+</style>
+<section class="tot wrap" aria-labelledby="th">
+  <h2 id="th">The bar tab so far</h2>
+  <div class="stats">
+    <div class="stat"><div class="num" id="nRace">0</div><span>racing</span></div>
+    <div class="stat"><div class="num" id="nSlack">0</div><span>slacking</span></div>
+    <div class="stat"><div class="num" id="nDrinks">0</div><span>drinks ordered</span></div>
+  </div>
+  <div class="bars" id="bars"></div>
+</section>
+
+<style>
+.list{padding-block:18px 8px}
+.list h2{font-size:26px;margin:0 0 4px}
+.list > p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.row{border:1px solid var(--line);border-left:6px solid var(--red);border-radius:14px;margin-bottom:8px;background:var(--bg);overflow:hidden}
+.row:has(.tag.s){border-left-color:var(--yel)}
+.row > button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:56px;cursor:pointer}
+.row > button:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
+.who{flex:1;font-weight:700}
+.who small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;flex:none;background:var(--card);color:var(--mut);border:1px solid var(--line)}
+.tag.r{background:var(--red);color:#fff;border-color:var(--red)}
+.tag.s{background:var(--yel);color:#1a1412;border-color:var(--yel)}
+.panel{padding:4px 14px 16px;border-top:1px solid var(--line);background:var(--card)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.seg button{min-height:48px;border-radius:12px;border:2px solid var(--red);background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.seg button.sl[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#1a1412}
+.seg button.sl{border-color:var(--yel)}
+.drink{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.drink span{flex:1}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:50%;border:2px solid var(--red);background:var(--bg);color:var(--red);font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.step output{width:2em;text-align:center;font:24px 'Patrick Hand SC',Inter,sans-serif}
+.send{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;min-height:52px;border-radius:12px;background:#1fa855;color:#fff;font-weight:700;text-decoration:none}
+.send[aria-disabled=true]{background:var(--line);color:var(--mut);pointer-events:none}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+.grp{margin:14px 0 2px;font:20px 'Patrick Hand SC',Inter,sans-serif;color:var(--red)}
+.none{margin:0;color:var(--mut);font-size:14px}
+</style>
+<section class="list wrap" aria-labelledby="lh">
+  <h2 id="lh">Club members</h2>
+  <p>One line per member of the club WhatsApp group. Tap your name to order.</p>
+  <div id="rows"></div>
+</section>
+
+<style>
+footer{padding-block:20px 40px;color:var(--mut);font-size:13px}
+</style>
+<div class="trim" aria-hidden="true"></div>
+<footer class="wrap"><p id="live">Connecting to the board…</p><p>Orders save straight to this board, so everyone can see who's having what. Change yours any time before the race. Questions: Craig, 082 536 2160.</p></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const SB_URL='https://phrmzrqdalwcywqirghb.supabase.co',SB_KEY='sb_publishable_mH-G6sl2DlSvnhUpNBKi7g_1kwJ0g5u',TABLE='cpc_drinks';
+const MENU=[
+ ['Beer',['Castle Lite','Black Label','Hansa Pilsener','Windhoek Lager','Heineken','Corona']],
+ ['Cider',['Savanna Dry','Hunters Dry','Strongbow']],
+ ['Wine',['Sauvignon Blanc','Rosé','Red wine','Bubbly']],
+ ['Spirits & cocktails',['Brandy & Coke','Rum & Coke','Gin & Tonic','Tequila shot','Margarita','Mojito','Aperol Spritz']],
+ ['Soft drinks',['Coke','Sprite','Sparkling water']]
+];
+const DRINKS=MENU.flatMap(([,l])=>l);
+const MEMBERS=['Anders Hart','Ant Lake','Brynde Kreft','Cam Hudson','Candice Murray','Christy Shrimpton','Craig Flanagan','Daniel Jacobs','Dom','Gustav Luisiano','Jessica Pollock','Kerri Flanagan','Mark Keeling','Murray Star','Nicki Notten','Ron Benjano','Shanti Lambert Stewart','Tayne Thompson','Uli Hart'];
+const BOARD={};let open=null,saving=false,note='';const draft={};
+const live=document.getElementById('live');
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=d=>Object.values(d||{}).reduce((a,b)=>a+(+b||0),0);
+const clean=d=>{const o={};DRINKS.forEach(k=>{const n=Math.max(0,Math.min(20,parseInt(d?.[k])||0));if(n)o[k]=n});return o};
+const summary=o=>!o?'Not in yet':o.s==='slacking'?'Slacking, cheering from the beach':(DRINKS.filter(k=>o.d[k]).map(k=>o.d[k]+' '+k).join(', ')||'Racing, no drinks yet');
+function totals(){
+  const v=Object.values(BOARD),t={};DRINKS.forEach(k=>t[k]=0);
+  v.forEach(o=>{if(o.s==='racing')DRINKS.forEach(k=>t[k]+=o.d[k]||0)});
+  document.getElementById('nRace').textContent=v.filter(o=>o.s==='racing').length;
+  document.getElementById('nSlack').textContent=v.filter(o=>o.s==='slacking').length;
+  const all=Object.values(t).reduce((a,b)=>a+b,0),max=Math.max(1,...Object.values(t));
+  document.getElementById('nDrinks').textContent=all;
+  const used=DRINKS.filter(k=>t[k]);
+  document.getElementById('bars').innerHTML=used.length?'':'<p class="none">No drinks ordered yet.</p>';
+  if(used.length)document.getElementById('bars').innerHTML=used.map(k=>`<div class="bar"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${t[k]/max*100}%"></div></div><b>${t[k]}</b></div>`).join('');
+}
+function panel(name,i){
+  const d=draft[name]||(draft[name]={s:BOARD[name]?.s||'',d:{...(BOARD[name]?.d||{})}});
+  const ready=!saving&&(d.s==='slacking'||(d.s==='racing'&&sum(d.d)>0));
+  return `<div class="panel" id="p${i}">
+    <div class="seg" role="group" aria-label="Racing or slacking">
+      <button type="button" data-a="s" data-v="racing" aria-pressed="${d.s==='racing'}">Racing</button>
+      <button type="button" class="sl" data-a="s" data-v="slacking" aria-pressed="${d.s==='slacking'}">Slacking</button>
+    </div>
+    ${d.s==='racing'?MENU.map(([g,l])=>`<p class="grp">${esc(g)}</p>`+l.map(k=>{const j=DRINKS.indexOf(k);return `<div class="drink"><span>${esc(k)}</span><div class="step"><button type="button" data-a="m" data-k="${j}" aria-label="One less ${esc(k)}">−</button><output aria-live="polite">${d.d[k]||0}</output><button type="button" data-a="p" data-k="${j}" aria-label="One more ${esc(k)}">+</button></div></div>`}).join('')).join(''):''}
+    <button type="button" class="send" data-a="save" ${ready?'':'aria-disabled="true"'}>${saving?'Saving…':BOARD[name]?'Update my order':'Save my order'}</button>
+    <p class="hint" role="status">${esc(note||(ready?'Saves to the board for everyone to see.':d.s==='racing'?'Add at least one drink first.':'Choose racing or slacking first.'))}</p>
+  </div>`;
+}
+function render(){
+  document.getElementById('rows').innerHTML=MEMBERS.map((n,i)=>{
+    const o=BOARD[n],cls=!o?'':o.s==='racing'?'r':'s',lab=!o?'Waiting':o.s==='racing'?'Racing':'Slacking';
+    return `<div class="row"><button type="button" data-i="${i}" aria-expanded="${open===i}" aria-controls="p${i}"><span class="who">${esc(n)}<small>${esc(summary(o))}</small></span><span class="tag ${cls}">${lab}</span></button>${open===i?panel(n,i):''}</div>`;
+  }).join('');
+  totals();
+}
+function apply(rows){
+  rows.forEach(r=>{if(MEMBERS.includes(r.name)&&(r.status==='racing'||r.status==='slacking'))BOARD[r.name]={s:r.status,d:clean(r.drinks)}});
+}
+async function load(){
+  if(!sb){live.textContent='Board offline: refresh to try again.';return}
+  const {data,error}=await sb.from(TABLE).select('name,status,drinks');
+  if(error){live.textContent='Could not reach the board. Refresh to try again.';return}
+  apply(data||[]);live.textContent='Live: updates appear as people save.';
+  const keep=open;render();open=keep;
+}
+async function save(name){
+  const d=draft[name];if(!d||saving)return;
+  saving=true;note='';render();
+  const row={name,status:d.s,drinks:d.s==='racing'?clean(d.d):{},updated_at:new Date().toISOString()};
+  const {error}=sb?await sb.from(TABLE).upsert(row):{error:1};
+  saving=false;
+  if(error){note='Not saved. Check your signal and try again.'}
+  else{BOARD[name]={s:row.status,d:row.drinks};delete draft[name];note='Saved. Cheers!'}
+  render();document.querySelector('[data-a="save"]')?.focus();
+}
+document.getElementById('rows').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.i!==undefined){const i=+b.dataset.i;open=open===i?null:i;note='';render();document.querySelector(`[data-i="${i}"]`)?.focus();return}
+  const name=MEMBERS[open];
+  if(b.dataset.a==='save'){if(b.getAttribute('aria-disabled')!=='true')save(name);return}
+  const d=draft[name];if(!d)return;note='';
+  if(b.dataset.a==='s')d.s=b.dataset.v;
+  else{const k=DRINKS[+b.dataset.k];d.d[k]=Math.max(0,Math.min(20,(d.d[k]||0)+(b.dataset.a==='p'?1:-1)))}
+  const sel=b.dataset.a==='s'?`[data-v="${b.dataset.v}"]`:`[data-a="${b.dataset.a}"][data-k="${b.dataset.k}"]`;
+  render();document.querySelector('#p'+open+' '+sel)?.focus();
+});
+render();load();
+if(sb){sb.channel('cpc').on('postgres_changes',{event:'*',schema:'public',table:TABLE},p=>{if(p.new&&p.new.name){apply([p.new]);render()}}).subscribe();}
+setInterval(load,30000);
+}
+</script>
+</body>
+</html>
