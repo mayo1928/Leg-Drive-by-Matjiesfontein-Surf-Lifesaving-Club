@@ -120,7 +120,7 @@ header .event{margin:6px 0 0;font-weight:700;color:#1a1412;font-size:15px}
 footer{padding-block:20px 40px;color:var(--mut);font-size:13px}
 </style>
 <div class="trim" aria-hidden="true"></div>
-<footer class="wrap"><p id="live">Connecting to the board…</p><p>Orders save straight to this board, so everyone can see who's having what. Change yours any time before the race. Questions: Craig, 082 536 2160.</p></footer>
+<footer class="wrap"><p id="live">Connecting to the board… (v4)</p><p>Orders save straight to this board, so everyone can see who's having what. Change yours any time before the race. Questions: Craig, 082 536 2160.</p></footer>
 
 <script>
 {
@@ -184,7 +184,8 @@ let busy=false,lastSig='';
 async function load(){
   if(busy)return;busy=true;
   try{
-    const r=await fetch(API+'?select=name,status,drinks',{headers:{apikey:SB_KEY},cache:'no-store'});
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);
+    const r=await fetch(API+'?select=name,status,drinks',{headers:{apikey:SB_KEY},cache:'no-store',signal:ac.signal}).finally(()=>clearTimeout(to));
     if(!r.ok)throw new Error('HTTP '+r.status);
     const data=await r.json();
     const sig=JSON.stringify(data);const changed=sig!==lastSig;lastSig=sig;
